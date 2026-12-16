@@ -58,7 +58,8 @@ A box is ticked only after the feature has been tested.
 
 ### Story and regions
 - [x] Savanna: every beat completes in the automatic playthrough
-- [ ] Journey South
+- [x] Finishing the last built region returns to the title instead of restarting it
+- [ ] Journey South (next; source passages read, nothing written)
 - [ ] Richtersveld
 - [ ] Lost Diamond Mine
 - [ ] Kalahari and Chimanimani

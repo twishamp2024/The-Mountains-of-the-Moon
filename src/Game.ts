@@ -108,7 +108,7 @@ export class Game {
       if (def.next) { this.explored[def.id] = this.region!.seen.data(); await this.enterNext(def.next, s.auto); }
     } catch (e) { if (!(e instanceof Aborted)) { console.error('Story beat failed:', this.beat, e); throw e; } }
   }
-  private async enterNext(id: string, auto: boolean) { if (id === 'end') { this.finish(); return; } const p = this.enter(id); this.story.auto = auto; await p; }
+  private async enterNext(id: string, auto: boolean) { if (id === 'end') { this.finish(); return; } if (!REGIONS.some((r) => r.id === id)) { await this.story.card('To be continued', ['The road south has not been built yet.']); this.toTitle(false); return; } const p = this.enter(id); this.story.auto = auto; await p; }
   finish() { this.unload(); this.state = 'end'; this.saves.remove('auto'); this.hud.show(false); this.hud.fade(0, 1); this.input.enabled = false; this.input.unlock(); this.audio.mood = 'wonder'; this.menus.credits(() => this.toTitle(false)); }
   private unload() { this.gen++; this.titleScene?.removeFromParent(); this.titleScene = null; this.story.dispose(); this.player.rig.group.removeFromParent(); this.wild?.dispose(); this.world?.dispose(); this.world = null; this.wild = null; this.region = null; this.menus.close(); this.weather.sheltered = false; }
 
