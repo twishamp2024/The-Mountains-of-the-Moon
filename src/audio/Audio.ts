@@ -75,9 +75,9 @@ export class AudioEngine {
     if (s === 'wood') { this.tone(110 * r, 0.09, v * 1.3, 'triangle', { to: 70 }); this.noise(0.05, 900, v * 0.5); }
     else if (s === 'water') { this.noise(0.22, 900 * r, v, 'bandpass', { to: 400 }); }
     else if (s === 'rock') { this.noise(0.05, 2400 * r, v * 0.6, 'bandpass'); this.tone(150 * r, 0.05, v * 0.5, 'sine', { to: 90 }); }
-    else if (s === 'sand') this.noise(0.17, 1300 * r, v * 0.5, 'bandpass', { to: 700, attack: 0.03 });
-    else if (s === 'mud') this.noise(0.15, 420 * r, v, 'lowpass', { to: 180 });
-    else if (s === 'snow') this.noise(0.16, 3200 * r, v * 0.45, 'bandpass', { q: 2 });
+    else if (s === 'sand') this.noise(0.17, 1300 * r, v * 1.05, 'bandpass', { to: 700, attack: 0.03 });
+    else if (s === 'mud') this.noise(0.15, 420 * r, v * 2.1, 'lowpass', { to: 180 });
+    else if (s === 'snow') this.noise(0.16, 3200 * r, v * 1.1, 'bandpass', { q: 2 });
     else { this.noise(0.13, (s === 'leaf' ? 2900 : 1900) * r, v * 0.5, 'bandpass', { attack: 0.02 }); this.tone(85 * r, 0.06, v * 0.45, 'sine', { to: 55 }); }
   }
   /** Animal voices, placed in the world. */

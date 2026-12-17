@@ -139,7 +139,7 @@ export class Sky {
     this.group.children[0].position.copy(cam); this.group.children[0].visible = this.dark < 0.995; // no daylight through cracks deep in a cave
     this.sunMesh.position.copy(cam).addScaledVector(this.sunDir, R * 0.9); this.sunMesh.visible = h > -0.12;
     (this.sunMesh.material as THREE.MeshBasicMaterial).opacity = clamp(1 - cloud * 0.95);
-    (this.sunMesh.material as THREE.MeshBasicMaterial).color.copy(this.tint.dusk).lerp(this.tmp.set('#fffaf0'), smooth(0, 0.35, h));
+    (this.sunMesh.material as THREE.MeshBasicMaterial).color.copy(this.tint.dusk).lerp(this.tmp.set('#fffaf0'), smooth(0, 0.35, h)).multiplyScalar(4); // brighter than its own glow
     this.moon.position.copy(cam).addScaledVector(this.moonDir, R * 0.88); this.moon.visible = this.moonDir.y > -0.1; this.moon.rotation.y = 0.6;
     const mu = (this.moon.material as THREE.ShaderMaterial).uniforms; mu.a.value = lerp(1, 0.25, day) * (1 - cloud * 0.9);
     mu.lit.value.copy(this.sunDir).transformDirection(_view);
@@ -164,11 +164,13 @@ export class Sky {
     t.set(Math.round(t.x / texel) * texel, Math.round(t.y / texel) * texel, Math.round(t.z / texel) * texel);
     this.sun.target.position.copy(t); this.sun.position.copy(t).addScaledVector(dir.y < 0.06 ? _p.set(dir.x, 0.06, dir.z).normalize() : dir, 160);
     this.hemi.color.copy(this.zenith).lerp(this.horizon, 0.45).lerp(_white, 0.22 * day); this.hemi.groundColor.copy(this.tint.ground).multiplyScalar(lerp(0.25, 0.8, day));
+    // Cloud hides the moon but never the whole night: eyes used to the dark still find the ground.
+    const hc = this.hemi.color, gc = this.hemi.groundColor, g = _gloam; hc.setRGB(Math.max(hc.r, g.r), Math.max(hc.g, g.g), Math.max(hc.b, g.b)); gc.setRGB(Math.max(gc.r, g.r * 0.45), Math.max(gc.g, g.g * 0.45), Math.max(gc.b, g.b * 0.45));
     this.hemi.color.lerp(_rock, this.dark); this.hemi.groundColor.lerp(_rock, this.dark);
-    this.hemi.intensity = lerp(lerp(1.75 + moonUp * 1.2, 1.9, day) * lerp(1, 0.62, w.gloom) * lerp(1, 0.62, w.canopy * day) + this.flash.k * 0.9, 2.1, this.dark);
+    this.hemi.intensity = lerp(lerp(2.2 + Math.max(moonUp * 0.8, smooth(-0.34, -0.1, h) * 1.5), 1.9, day) * lerp(1, 0.62, w.gloom * day) * lerp(1, 0.62, w.canopy * day) + this.flash.k * 0.9, 2.1, this.dark);
     if (this.flash.k > 0.01) this.hemi.color.lerp(this.flash.color, clamp(this.flash.k * 0.6));
   }
   /** The view matrix must be supplied before `update` so the moon's phase faces the right way. */
   setView(cam: THREE.Camera) { _view.copy(cam.matrixWorldInverse); }
 }
-const _view = new THREE.Matrix4(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _white = new THREE.Color('#fff4e0'), _black = new THREE.Color('#040407'), _rock = new THREE.Color('#5c6b86');
+const _view = new THREE.Matrix4(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _t = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _white = new THREE.Color('#fff4e0'), _black = new THREE.Color('#040407'), _rock = new THREE.Color('#5c6b86'), _gloam = new THREE.Color('#566a96');

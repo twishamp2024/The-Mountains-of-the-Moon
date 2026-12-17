@@ -48,11 +48,17 @@ No physics engine, UI framework, post-processing library or asset loader. Height
 
 **Needs are kept fair in story skips.** `Story.timelapse` runs the real clock, so hunger and thirst run too. While Alvarez is in company they are not allowed to fall far, because the player cannot act.
 
+**Night is dark but never blind.** Ambient light at night has a floor (`_gloam` in `src/world/Sky.ts`), because cloud would otherwise take it to black. Twilight takes over as the moon sets, so it does not get darker just before dawn. Caves are separate: `Sky.dark` still needs a torch.
+
+**Leaving a region frees everything in it.** `World.dispose()` runs the listed disposers, then walks whatever is left in the region's group. New props do not need their own clean-up unless they own a material or texture.
+
 ## Testing
 
 `npm test` covers the clock, survival, saves, movement and every region: the chain of regions reaches the end, beat names are unique, starting places are dry, and the ground is the same each time it is generated.
 
 Opening the game with `#test` adds tools to the page (`src/dev/debug.ts`). `__play('savanna')` starts a stand-in player (`src/dev/bot.ts`) who presses real keys, finds a way around walls and cliffs, and eats and drinks only from the satchel. It logs each beat, and reports where it got stuck or ran out. Run it after changing terrain, placement or a story script.
+
+To check for leaks, enter every region twice and compare `__game.renderer.info.memory`. To check sound without hearing it, give `AudioEngine` an `OfflineAudioContext` and read the peak of the result. To try WebKit without Safari, open the page in a small `WKWebView` window. WebKit refuses some ports, 4190 among them.
 
 ## Coordinates
 

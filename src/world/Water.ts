@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { shared } from '../gen/materials';
 import type { WaterBody } from './types';
 
-const mats: THREE.Material[] = [];
 function material(color: string) {
   const m = new THREE.MeshPhongMaterial({ color, flatShading: true, transparent: true, opacity: 0.84, shininess: 90, specular: '#9fb3b8', depthWrite: false });
   m.onBeforeCompile = (s) => {
@@ -11,7 +10,6 @@ function material(color: string) {
       vec3 wp = (modelMatrix*vec4(position,1.)).xyz;
       transformed.y += (sin(wp.x*.35+uTime*1.2)+sin(wp.z*.42-uTime*.9+wp.x*.12)+.6*sin((wp.x+wp.z)*.9+uTime*1.9))*.045*(.6+uWind);`);
   };
-  mats.push(m);
   return m;
 }
 /** Lakes, rivers and pools: flat sheets with faceted ripples. */

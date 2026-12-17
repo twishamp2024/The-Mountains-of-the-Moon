@@ -66,8 +66,16 @@ A box is ticked only after the feature has been tested.
 - [x] Salisbury, the voyage home and credits
 - [x] The whole game in one run, first beat to credits, with real key presses (2026-12-17: about 69 minutes, going straight to each goal with speech skipped)
 
+### Measured on 18 December 2026
+- [x] Memory stays level over three laps of all six regions, and through the ending and a new game
+- [x] Every sound rendered and measured: the loudest mix peaks at -0.4 dB with no clipping
+- [x] Ten heavy scenes at three quality levels, 1280x720 at double pixel density on an Apple M4: a typical frame takes 2 to 11 ms
+- [x] All regions, saving, movement and sound run without errors in WebKit, the engine inside Safari; the built game starts there too
+- [x] Ground brightness measured through the night in clear weather and rain, so no hour is too dark to walk
+
 ### Not yet done
 - [ ] Played from start to finish by a person, for pacing, difficulty and feel
 - [ ] Sound and music judged by ear
-- [ ] Frame rate on modest hardware, and in Safari and Firefox
+- [ ] Frame rate on modest hardware (measured only on an Apple M4)
+- [ ] Played in the Safari app itself, and in Firefox (not installed on the development machine)
 - [ ] Touch and gamepad controls (not planned)

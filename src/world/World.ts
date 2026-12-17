@@ -107,6 +107,8 @@ export class World {
   }
   dispose() {
     this.disposers.forEach((d) => d()); this.terrain.dispose(); this.roof?.dispose(); this.scatter.dispose(); this.fires.slice().forEach((f) => f.dispose()); this.geoms.forEach((g) => g.dispose());
+    // Whatever is still standing here goes too. A shared shape is simply uploaded again when next drawn.
+    this.group.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); if (m.material instanceof THREE.MeshPhongMaterial) m.material.dispose(); });
     this.group.removeFromParent();
   }
 }
