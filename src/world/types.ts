@@ -25,4 +25,6 @@ export interface LandShape {
   height(x: number, z: number): number;
   color(x: number, z: number, h: number, slope: number): RGB;
   surface(x: number, z: number, h: number, slope: number): Surface;
+  /** Points inside solid rock. Triangles with all three corners here are not built. */
+  solid?(x: number, z: number): boolean;
 }

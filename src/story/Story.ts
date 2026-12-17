@@ -69,7 +69,8 @@ export class Story {
     try { await this.until(() => done); } finally { this.goal = null; if (o.keep) w.items.delete(i.id); else w.removeItem(i.id); }
   }
   spot(o: { id: string; x: number; z: number; y?: number; label: string; hold?: number; radius?: number; object?: THREE.Object3D; enabled?: () => boolean }, act: () => void): Interactable {
-    const wet = this.w.water(o.x, o.z), y = o.y ?? (wet ? this.w.floor(o.x, o.z, wet.body.level + 1.2) : this.w.y(o.x, o.z)) + 0.6; // over water, people stand on the jetty if (o.object && !o.object.parent) { o.object.position.set(o.x, o.object.position.y || (o.y ?? this.w.y(o.x, o.z)), o.z); }
+    const wet = this.w.water(o.x, o.z), y = o.y ?? (wet ? this.w.floor(o.x, o.z, wet.body.level + 1.2) : this.w.y(o.x, o.z)) + 0.6; // over water, people stand on the jetty
+    if (o.object && !o.object.parent) { o.object.position.set(o.x, o.object.position.y || (o.y ?? this.w.y(o.x, o.z)), o.z); }
     return this.w.addItem({ id: o.id, pos: new THREE.Vector3(o.x, y, o.z), radius: o.radius ?? 2.3, label: o.label, hold: o.hold, act, enabled: o.enabled, object: o.object });
   }
   /** Talk to someone by walking up and pressing the interact key. */

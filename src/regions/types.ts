@@ -15,6 +15,8 @@ export interface RegionDef {
   /** False where the needle wanders and no position can be drawn. */
   marker?: boolean;
   map: boolean; noMap?: string;
+  /** The underside of the rock, for caves. Anything above 200 m is open sky. */
+  roof?: LandShape;
   dark?: boolean; lights?: number; base?: number;
   mood: (hour: number) => Mood;
   /** Strength of natural sounds, 0..1. */

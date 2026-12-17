@@ -122,7 +122,7 @@ const beats: Beat[] = [
     const c = await s.choose('The engineer waits.', ['Is it lions, sir?', 'I only want to see the country.']);
     if (c === 0) await s.say('engineer', 'Lions, yes. They moved off when the hammers started. They have not gone far.'); else await s.say('engineer', 'Everyone does. Then they lose the camp behind one fold of grass, and die of thirst a mile from it.');
     await s.say('engineer', 'You’ll find a torch on the mess table. Learn where things are before dark.');
-    await s.use({ id: 'torch', x: CAMP[0] + 10.4, z: CAMP[1] - 5.6, y: 7, label: 'Take the electric torch', object: new THREE.Mesh(P.torchProp().geo, new THREE.MeshLambertMaterial({ vertexColors: true })) });
+    await s.use({ id: 'torch', x: CAMP[0] + 11, z: CAMP[1] - 6.9, y: 6.82, label: 'Take the electric torch', object: new THREE.Mesh(P.torchProp().geo, new THREE.MeshLambertMaterial({ vertexColors: true })) });
     s.give('torch'); s.give('battery', 2); s.journal('I have arrived. The camp is a ring of tents around one enormous tree. Beyond it is only grass, as far as the sky.');
     s.objective('Look around, then find Tirumal by the fire', 'He comes from the south of India. He has been here a month longer than I have.');
     await s.talk('tirumal'); await s.say('tirumal', 'So you are the one who came here on purpose! Everyone else came for the wages.'); await s.say('shankar', 'And you?'); await s.say('tirumal', 'Wages. I have two small sisters. But I will tell you a secret: I like the mornings.');

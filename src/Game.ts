@@ -65,7 +65,7 @@ export class Game {
     p.onLand = (drop) => { a.step('rock', 1); if (drop > 3.4) { const d = (drop - 3.4) * 11; v.damage(d, 'A fall'); this.hud.hurt(0.8); a.play('hurt'); if (drop > 5.5) { v.give('leg', 14); this.think('My leg. I landed badly.'); } } };
     v.onDeath = (c) => this.collapse(c); v.onWarn = (t) => this.think(t);
     this.bag.onChange = (id, n) => { if (n > 0 && this.state === 'play') { this.hud.toast(`${ITEMS[id].name}${n > 1 ? ` × ${n}` : ''}`); a.play('pick'); } };
-    this.weather.onLightning = (d) => { if (!this.world || this.world.ceiling) return; this.sky.flash.color.set('#cdd9ff'); this.sky.flash.k = 1.4; setTimeout(() => { if (this.sky.flash.k < 2) this.sky.flash.k = 0; }, 130); a.play('thunder', { v: clamp(1.2 - d / 2600, 0.25, 1), delay: d / 340 }); };
+    this.weather.onLightning = (d) => { if (!this.world || this.weather.sheltered && this.world.ceiling) return; this.sky.flash.color.set('#cdd9ff'); this.sky.flash.k = 1.4; setTimeout(() => { if (this.sky.flash.k < 2) this.sky.flash.k = 0; }, 130); a.play('thunder', { v: clamp(1.2 - d / 2600, 0.25, 1), delay: d / 340 }); };
     i.onLockLost = () => { if (!this.quiet && this.state === 'play' && !this.hud.choosing) this.pause(); };
     i.onKey = (code) => { a.start(); this.hud.key(code); if (code === 'Enter') this.skip = true; if (code === 'Escape') { if (this.state === 'play') this.pause(); else if (this.menus.open) this.menus.escape(); } else if (this.state === 'menu' && this.menus.page && (code === this.settings.keys.inventory && this.menus.page === 'bag' || code === this.settings.keys.journal && this.menus.page === 'journal' || code === this.settings.keys.map && this.menus.page === 'map')) this.resume(); };
     this.renderer.domElement.addEventListener('mousedown', () => { a.start(); this.skip = true; });
@@ -77,7 +77,7 @@ export class Game {
   private resize() { const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.cam.aspect = w / Math.max(1, h); this.camera.cam.updateProjectionMatrix(); }
 
   // ---- starting, loading and saving
-  toTitle(save = true) { if (save && this.canSave) this.save('auto'); this.unload(); this.state = 'title'; this.hud.clear(); this.hud.show(false); this.hud.fade(0, 0.6); this.input.enabled = false; this.input.unlock(); this.audio.suspend(false); this.audio.mood = 'wonder'; this.clock.t = 22.4; this.clock.moonAge = 11; this.weather.forced = 'clear'; this.weather.snap(this.clock); this.sky.latitude = 1; this.sky.fogBase = 0.0011; this.sky.dark = false; this.titleScene = buildTitle(); this.scene.add(this.titleScene); this.camera.shot = null; this.menus.title(); }
+  toTitle(save = true) { if (save && this.canSave) this.save('auto'); this.unload(); this.state = 'title'; this.hud.clear(); this.hud.show(false); this.hud.fade(0, 0.6); this.input.enabled = false; this.input.unlock(); this.audio.suspend(false); this.audio.mood = 'wonder'; this.clock.t = 22.4; this.clock.moonAge = 11; this.weather.forced = 'clear'; this.weather.snap(this.clock); this.sky.latitude = 1; this.sky.fogBase = 0.0011; this.sky.dark = 0; this.titleScene = buildTitle(); this.scene.add(this.titleScene); this.camera.shot = null; this.menus.title(); }
   newGame() {
     this.flags = {}; this.journal = []; this.found.clear(); this.taken.clear(); this.explored = {}; this.played = 0; this.clock.t = 0; Object.assign(this.vitals, new Survival(), { onDeath: this.vitals.onDeath, onWarn: this.vitals.onWarn });
     this.bag.load({ items: { canteen: 1, book: 1, photo: 1, biscuit: 3, matches: 12, glass: 1, bedroll: 1 }, water: 6, clean: true, loaded: 0, charge: 1 });
@@ -88,11 +88,11 @@ export class Game {
     const def = regionById(id); this.unload(); const gen = this.gen; this.state = 'loading'; this.input.enabled = false; this.hud.clear(); this.hud.show(false); this.hud.fade(0, 0);
     const bar = this.menus.loading(def.name, def.intro); await frame();
     const w = new World(def.land, def.waters, def.climate, def.lights ?? 3), q = QUALITY[this.settings.quality];
-    await w.terrain.build((k) => bar(k * 0.8), q.view); if (gen !== this.gen) { w.dispose(); return; }
+    await w.terrain.build((k) => bar(k * 0.8), q.view); if (def.roof) await w.addRoof(def.roof); if (gen !== this.gen) { w.dispose(); return; }
     this.world = w; this.wild = new Wild(w); this.region = { def, seen: new Explored(def.land.size[0], def.land.size[1], this.explored[id]) }; this.story = new Story(this);
     bar(0.85); await frame(); def.build({ w, wild: this.wild, g: this }); bar(0.95); await frame();
     this.scene.add(w.group); w.group.add(this.player.rig.group);
-    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = !!def.dark; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.weather.canopy = 0; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = this.player.carried = false; this.camera.shot = null; this.weapon.targets = [];
+    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = def.dark ? 1 : 0; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.weather.canopy = 0; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = this.player.carried = false; this.camera.shot = null; this.weapon.targets = [];
     if (from) { this.clock.t = from.clock.t; this.clock.moonAge = from.clock.moonAge; this.player.teleport(from.player.x, from.player.z, from.player.yaw + Math.PI, w, from.player.y + 0.2); this.camera.third = from.player.third; from.fires?.forEach(([x, z, f]) => w.addFire(x, z, f)); }
     else { const s = def.start; if (Math.abs(this.clock.hour - s.hour) > 0.1) this.clock.skipTo(s.hour); if (s.moonAge !== undefined) this.clock.moonAge = s.moonAge; this.player.teleport(s.x, s.z, s.heading, w); }
     this.weather.snap(this.clock); this.camera.snap(); if (w.scatter.grass) w.scatter.grass.avoid = w.shelters; w.scatter.force(); this.clock.rate = 1; this.clock.paused = false;
@@ -183,7 +183,7 @@ export class Game {
     const fire = w.fireNear(p.pos.x, p.pos.z, 9), fk = fire ? fire.strength * smooth(9, 2, dist2(p.pos.x, p.pos.z, fire.x, fire.z)) : 0, roof = this.weather.sheltered, shade = roof || w.colliders.shade(p.pos.x, p.pos.z, p.pos.y), air = this.air(p.pos.y);
     v.mercy = this.story.scene || !!this.flags.mercy;
     v.update(dt, hours, { air, sun: shade ? 0 : c.daylight * Math.max(0, c.sunHeight) * (1 - this.weather.cloud * 0.8), rain: roof ? 0 : this.weather.rain, wind: roof ? 0 : this.weather.wind, fire: fk, shelter: roof, water: p.depth, effort: clamp(p.speed / 6), sprinting: p.sprinting, climbing: p.mode === 'climb' && p.speed > 0.1, swimming: p.mode === 'swim', asleep: this.asleep && p.pose === 'lie', resting: this.asleep || !!p.pose });
-    this.noise = Math.max(0, this.noise - dt * 1.4); const night = c.isNight || !!def.dark;
+    this.noise = Math.max(0, this.noise - dt * 1.4); const night = c.isNight || this.sky.dark > 0.6;
     const sense: Sense = { x: p.pos.x, y: p.pos.y, z: p.pos.z, noise: this.noise, crouching: p.crouching, inWater: p.depth > 0.5, light: Math.max(this.torch ? 0.42 : 0, fk > 0.15 ? 1 : 0), facing: p.yaw + Math.PI, speed: p.speed, safe: !!this.flags.safe || this.state === 'dead', weak: v.weakness };
     const host: AnimalHost = { world: w, hour: c.hour, night, calm: this.story.scene || !!this.flags.calm || this.asleep, voice: (k, x, y, z, l) => this.audio.voice(k, x, y, z, l), bite: (a, d) => this.bitten(a, d) };
     this.wild!.update(dt, hours, this.time, host, sense);
@@ -195,14 +195,14 @@ export class Game {
 
     // Light
     if (this.torch) { this.bag.charge -= hours / 7; if (this.bag.charge <= 0 && !this.newCell()) { this.torch = false; if (p.hold === 'torch') p.hold = 'none'; this.think('The torch is dead.'); } if (p.hold === 'none' && p.mode === 'walk' && !p.pose) p.hold = 'torch'; }
-    const f = p.forward; this.lamp.intensity = this.torch ? lerp(18, 72, clamp(this.bag.charge * 5)) * (this.bag.charge < 0.06 ? 0.6 + 0.4 * Math.sin(this.time * 31) : 1) : 0; this.lamp.position.set(p.pos.x + f.x * 0.3 + f.z * -0.18, p.pos.y + (p.crouching ? 0.85 : 1.3), p.pos.z + f.z * 0.3 + f.x * 0.18); this.lampTo.position.copy(this.lamp.position).addScaledVector(f, 9);
+    const f = p.forward; this.lamp.intensity = this.torch ? lerp(18, 72, clamp(this.bag.charge * 5)) * (1 + this.sky.dark * 1.2) * (this.bag.charge < 0.06 ? 0.6 + 0.4 * Math.sin(this.time * 31) : 1) : 0; this.lamp.color.set('#fff0cc').lerp(_red, smooth(0.3, 0.05, this.bag.charge)); this.lamp.position.set(p.pos.x + f.x * 0.3 + f.z * -0.18, p.pos.y + (p.crouching ? 0.85 : 1.3), p.pos.z + f.z * 0.3 + f.x * 0.18); this.lampTo.position.copy(this.lamp.position).addScaledVector(f, 9);
     const q = QUALITY[s.quality], cp = camera.cam.position; this.sky.setView(camera.cam); this.sky.lineAlpha += ((this.glass && night ? 1 : 0) - this.sky.lineAlpha) * Math.min(1, dt * 3); this.sky.update(c, this.weather, cp, p.pos, this.time, this.renderer.getPixelRatio());
-    w.terrain.update(camera.cam); w.scatter.update(p.pos.x, p.pos.z, q.scatter, q.grass, this.camera.cam); this.renderer.toneMappingExposure = lerp(1.25, 1, c.daylight);
+    w.terrain.update(camera.cam); w.scatter.update(p.pos.x, p.pos.z, q.scatter, q.grass, this.camera.cam); this.renderer.toneMappingExposure = lerp(1.25, 1, c.daylight * (1 - this.sky.dark));
 
     // Sound
     const wt = w.nearWater(p.pos.x, p.pos.z, 9) ? (w.nearWater(p.pos.x, p.pos.z, 3) ? 1 : 0.45) : 0, threat = this.wild!.threat(p.pos.x, p.pos.z), day = c.daylight; cp && this.audio.listener(cp.x, cp.y, cp.z, f.x, f.z);
     this.audio.mood = this.state === 'dead' ? 'grief' : this.mood ?? (threat && threat.d < 34 && threat.a.sp.nature !== 'giant' ? 'dread' : def.mood(c.hour));
-    this.audio.update(dt, { wind: this.weather.wind * (roof ? 0.3 : 1), rain: this.weather.rain * (roof ? 0.5 : 1), night: 1 - day, insects: (1 - day) * def.sound.insects * (1 - this.weather.rain), birds: day * def.sound.birds * (1 - this.weather.rain * 0.8), water: wt, fire: fk, cave: w.ceiling ? 1 : 0, heart: clamp((threat && threat.a.state !== 'circle' ? smooth(26, 5, threat.d) : 0) + smooth(26, 8, v.health)), heat: day * def.sound.heat * clamp((air - 25) / 10) });
+    this.audio.update(dt, { wind: this.weather.wind * (roof ? 0.3 : 1), rain: this.weather.rain * (roof ? 0.5 : 1), night: 1 - day, insects: (1 - day) * def.sound.insects * (1 - this.weather.rain), birds: day * def.sound.birds * (1 - this.weather.rain * 0.8), water: wt, fire: fk, cave: roof && w.ceiling ? this.sky.dark : 0, heart: clamp((threat && threat.a.state !== 'circle' ? smooth(26, 5, threat.d) : 0) + smooth(26, 8, v.health)), heat: day * def.sound.heat * clamp((air - 25) / 10) });
 
     // Slower checks
     if ((this.slowT -= dt) < 0) { this.slowT = 0.5; this.survey(); if (live && (this.autosave -= 0.5) < 0) this.save('auto'); }
@@ -235,5 +235,5 @@ export class Game {
   unpin() { const id = this.region!.def.id; this.flags.marks = ((this.flags.marks as string) ?? '').split('|').filter((m) => !m.startsWith(id + ',')).join('|'); }
 }
 const SILENT = { wind: 0, rain: 0, night: 1, insects: 0.15, birds: 0, water: 0, fire: 0, cave: 0, heart: 0, heat: 0 };
-const _o = new THREE.Vector3();
+const _o = new THREE.Vector3(), _red = new THREE.Color('#ff5a26');
 const frame = () => new Promise<void>((r) => { let done = false; const f = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 60); });

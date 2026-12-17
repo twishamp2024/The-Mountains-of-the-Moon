@@ -106,7 +106,7 @@ export class AudioEngine {
     }
   }
   /** Named one-shot sounds. */
-  play(n: 'shot' | 'empty' | 'reload' | 'thunder' | 'whistle' | 'chuff' | 'page' | 'pick' | 'drink' | 'eat' | 'match' | 'bolt' | 'chime' | 'thud' | 'splash' | 'hurt' | 'find' | 'rustle' | 'crack' | 'stone' | 'boom' | 'plane' | 'click' | 'bandage' | 'tear' | 'wing', o: { at?: [number, number, number]; v?: number; delay?: number } = {}) {
+  play(n: 'shot' | 'empty' | 'reload' | 'thunder' | 'whistle' | 'chuff' | 'page' | 'pick' | 'drink' | 'eat' | 'match' | 'bolt' | 'chime' | 'thud' | 'splash' | 'hurt' | 'find' | 'rustle' | 'crack' | 'stone' | 'boom' | 'plane' | 'click' | 'bandage' | 'tear' | 'wing' | 'gurgle', o: { at?: [number, number, number]; v?: number; delay?: number } = {}) {
     if (!this.ready) return; const at = o.at, v = o.v ?? 1, delay = o.delay ?? 0;
     switch (n) {
       case 'shot': this.noise(0.5, 3600, 1 * v, 'lowpass', { to: 200, at, echo: 1, ref: 40, delay }); this.tone(130, 0.22, 0.8 * v, 'triangle', { to: 38, at, ref: 40, delay }); this.noise(2.4, 700, 0.14 * v, 'lowpass', { to: 120, delay: delay + 0.16, at, ref: 60, brown: true }); break;
@@ -131,6 +131,7 @@ export class AudioEngine {
       case 'stone': this.noise(0.05, 3000, 0.25, 'bandpass', { q: 4, at }); this.tone(760, 0.05, 0.08, 'sine', { to: 520, at }); break;
       case 'boom': this.noise(7, 260, 1.2 * v, 'lowpass', { to: 40, brown: true, attack: 0.06, echo: 1, delay }); this.tone(44, 4, 0.8 * v, 'sine', { to: 22, delay }); break;
       case 'plane': this.tone(86, 0.5, 0.2 * v, 'sawtooth', { at, filter: 620, ref: 45 }); this.tone(129, 0.5, 0.12 * v, 'square', { at, filter: 500, ref: 45 }); break;
+      case 'gurgle': for (let i = 0; i < 3; i++) this.tone(300 + Math.random() * 260, 0.11, 0.2 * v, 'sine', { to: 520 + Math.random() * 240, at, delay: delay + i * (0.13 + Math.random() * 0.1), echo: 0.8, ref: 9 }); this.noise(0.6, 700, 0.05 * v, 'bandpass', { at, attack: 0.15, delay, ref: 9 }); break;
       case 'click': this.noise(0.025, 2600, 0.12, 'bandpass', { q: 3 }); break;
       case 'bandage': this.noise(0.5, 1500, 0.16, 'bandpass', { to: 2600, attack: 0.1 }); break;
       case 'tear': this.noise(0.35, 3600, 0.2, 'bandpass', { to: 1900 }); break;

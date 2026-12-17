@@ -36,7 +36,7 @@ export class World {
   readonly disposers: (() => void)[] = [];
   readonly updaters: ((dt: number, time: number) => void)[] = [];
   /** Height of the roof above a point, in caves. */
-  ceiling: ((x: number, z: number) => number) | null = null;
+  ceiling: ((x: number, z: number) => number) | null = null; private roof: Terrain | null = null;
   /** Places where rain, wind and sun do not reach: x, z, radius. */
   readonly shelters: [number, number, number][] = [];
   private lights: THREE.PointLight[] = [];
@@ -47,6 +47,9 @@ export class World {
     this.group.add(this.terrain.group, this.scatter.group, buildWater(waters));
     for (let i = 0; i < lightCount; i++) { const l = new THREE.PointLight('#ffb070', 0, 20, 1.6); this.lights.push(l); this.group.add(l); }
   }
+  async addRoof(land: LandShape) { const r = new Terrain(land, true); await r.build(() => {}); this.roof = r; this.ceiling = (x, z) => r.height(x, z); this.group.add(r.group); }
+  /** True with rock overhead. */
+  under(x: number, z: number) { return !!this.ceiling && this.ceiling(x, z) < 100; }
   y(x: number, z: number) { return this.terrain.height(x, z); }
   /** Ground under a body at height `y`: land or any platform it can step onto. */
   floor(x: number, z: number, y: number, step = 0.55) { return Math.max(this.terrain.height(x, z), this.colliders.floor(x, z, y, step)); }
@@ -69,7 +72,7 @@ export class World {
     for (const f of this.fires) { const d = dist2(x, z, f.x, f.z); if (f.lit && d < bd) { bd = d; best = f; } }
     return best;
   }
-  sheltered(x: number, z: number) { return !!this.ceiling || this.shelters.some(([a, b, r]) => dist2(x, z, a, b) < r); }
+  sheltered(x: number, z: number) { return this.under(x, z) || this.shelters.some(([a, b, r]) => dist2(x, z, a, b) < r); }
 
   place(p: Prop, x: number, z: number, rot = 0, o: { y?: number; scale?: number; solid?: boolean } = {}): Placed {
     const y = o.y ?? this.terrain.height(x, z), s = o.scale ?? 1, m = new THREE.Mesh(p.geo, solid);
@@ -103,7 +106,7 @@ export class World {
     this.lights.forEach((l, i) => { const e = near[i]; if (!e) { l.intensity = 0; return; } l.position.copy(e.pos); l.color.set(e.color); l.distance = e.range; l.intensity = e.power * (1 + (Math.sin(time * 13 + i * 2) * 0.12 + Math.sin(time * 7.7 + i) * 0.1) * e.flicker); });
   }
   dispose() {
-    this.disposers.forEach((d) => d()); this.terrain.dispose(); this.scatter.dispose(); this.fires.slice().forEach((f) => f.dispose()); this.geoms.forEach((g) => g.dispose());
+    this.disposers.forEach((d) => d()); this.terrain.dispose(); this.roof?.dispose(); this.scatter.dispose(); this.fires.slice().forEach((f) => f.dispose()); this.geoms.forEach((g) => g.dispose());
     this.group.removeFromParent();
   }
 }

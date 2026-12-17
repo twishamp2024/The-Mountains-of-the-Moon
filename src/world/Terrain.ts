@@ -14,7 +14,8 @@ export class Terrain {
   private lods: THREE.LOD[] = [];
   private x0: number; private z0: number;
 
-  constructor(readonly land: LandShape) {
+  /** A roof is the same kind of surface seen from below, so its triangles face down. */
+  constructor(readonly land: LandShape, private roof = false) {
     this.nx = Math.round(land.size[0] / land.cell) + 1;
     this.nz = Math.round(land.size[1] / land.cell) + 1;
     this.x0 = -land.size[0] / 2; this.z0 = -land.size[1] / 2;
@@ -35,7 +36,7 @@ export class Terrain {
       const lod = new THREE.LOD(), size = CHUNK * this.land.cell;
       const px = this.x0 + (i + 0.5) * size, pz = this.z0 + (j + 0.5) * size, py = this.height(px, pz);
       lod.position.set(px, py, pz);
-      [[1, 0], [2, size * 2.2 * view], [5, size * 5 * view]].forEach(([step, dist]) => {
+      (this.land.solid ? [[1, 0]] : [[1, 0], [2, size * 2.2 * view], [5, size * 5 * view]]).forEach(([step, dist]) => {
         const m = new THREE.Mesh(this.chunk(i * CHUNK, j * CHUNK, step, px, py, pz), solid);
         m.receiveShadow = step === 1; m.castShadow = step === 1; m.matrixAutoUpdate = false;
         lod.addLevel(m, dist, 0.08);
@@ -53,15 +54,16 @@ export class Terrain {
   private at(i: number, j: number) { return this.data[clamp(j, 0, this.nz - 1) * this.nx + clamp(i, 0, this.nx - 1)]; }
 
   private chunk(ci: number, cj: number, step: number, ox: number, oy: number, oz: number): THREE.BufferGeometry {
-    const { cell } = this.land, pos: number[] = [], col: number[] = [];
+    const { cell } = this.land, pos: number[] = [], col: number[] = [], shut = (p: number[]) => this.land.solid!(p[0] + ox, p[2] + oz);
     const P = (i: number, j: number) => [this.x0 + i * cell - ox, this.at(i, j) - oy, this.z0 + j * cell - oz];
     const tri = (a: number[], b: number[], c: number[]) => {
+      if (this.land.solid && ((shut(a) && shut(b) && shut(c)) || Math.max(a[1], b[1], c[1]) + oy > 200)) return;
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       const ny = uz * vx - ux * vz, nx = uy * vz - uz * vy, nz = ux * vy - uy * vx;
       const slope = Math.acos(clamp(ny / Math.hypot(nx, ny, nz), -1, 1));
       const x = (a[0] + b[0] + c[0]) / 3 + ox, y = (a[1] + b[1] + c[1]) / 3 + oy, z = (a[2] + b[2] + c[2]) / 3 + oz;
       const k = 0.94 + hash(Math.round(x * 3), Math.round(z * 3)) * 0.12, cc = this.land.color(x, z, y, slope);
-      pos.push(...a, ...b, ...c);
+      if (this.roof) pos.push(...a, ...c, ...b); else pos.push(...a, ...b, ...c);
       for (let n = 0; n < 3; n++) col.push(cc[0] * k, cc[1] * k, cc[2] * k);
     };
     const i1 = Math.min(ci + CHUNK, this.nx - 1), j1 = Math.min(cj + CHUNK, this.nz - 1);
@@ -69,7 +71,7 @@ export class Terrain {
       const ie = Math.min(i + step, i1), je = Math.min(j + step, j1);
       const a = P(i, j), b = P(ie, j), c = P(i, je), d = P(ie, je);
       tri(a, c, b); tri(b, c, d);
-      if (step > 1 || i === ci || j === cj || ie === i1 || je === j1) {
+      if (!this.land.solid && (step > 1 || i === ci || j === cj || ie === i1 || je === j1)) {
         // Skirts hide the cracks between neighbouring detail levels.
         const drop = step * cell * 0.9, low = (p: number[]) => [p[0], p[1] - drop, p[2]];
         const skirt = (p: number[], q: number[]) => {
