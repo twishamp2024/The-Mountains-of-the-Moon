@@ -166,4 +166,4 @@ Before committing, run `npm test` and `npm run build`. Commit messages start wit
 
 Adapted from *Chander Pahar* by Bibhutibhushan Bandyopadhyay, first published in 1937. Built with Three.js.
 
-No licence has been chosen for this code yet. Until one is added, please ask before reusing it.
+The code is released under the [MIT licence](LICENSE): use, change and share it freely, as long as you keep the copyright notice.
