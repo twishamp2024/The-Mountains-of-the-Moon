@@ -23,5 +23,10 @@ export const CAST = person({
   warrior2: { name: 'Matabele warrior', look: { skin: '#4c2d1d', hair: '#120d0a', dress: 'loin', fur: true, height: 1.8, seed: 24 } },
   surveyor: { name: 'Surveyor', look: { skin: '#d99f7c', hair: '#5d4630', beard: '#5d4630', shirt: '#c9bd98', trousers: '#7f7050', hat: 'slouch', hatColor: '#8d7a54', satchel: true, height: 1.8, seed: 25 } },
   bearer: { name: 'Themba', look: { skin: '#47291b', hair: '#110c09', shirt: '#a18a5e', trousers: '#6f6148', boots: 'bare', belt: false, height: 1.78, seed: 26 } },
+  merchant: { name: 'Shopkeeper', look: { skin: '#a3704a', hair: '#57504a', beard: '#57504a', shirt: '#ece6d6', trousers: '#ded5bd', dress: 'coat', hat: 'fez', hatColor: '#2c2a31', bulk: 1.12, height: 1.72, seed: 28 } },
+  editor: { name: 'Newspaper editor', look: { skin: '#dba886', hair: '#7a5336', moustache: '#7a5336', shirt: '#e8e1cf', trousers: '#4b4a50', braces: true, height: 1.76, seed: 29 } },
+  consul: { name: 'Italian consul', look: { skin: '#cf9a74', hair: '#2a211c', moustache: '#2a211c', shirt: '#34363f', dress: 'coat', trousers: '#34363f', height: 1.74, seed: 30 } },
+  doctor: { name: 'Dr Fitzgerald', look: { skin: '#e0ae90', hair: '#b9b2a4', beard: '#b9b2a4', shirt: '#6f6a5a', dress: 'coat', trousers: '#5a5546', height: 1.79, seed: 31 } },
+  waiter: { name: 'Cook', look: { skin: '#8a5836', hair: '#17110d', moustache: '#17110d', shirt: '#f1ecdf', dress: 'dhoti', trousers: '#f1ecdf', height: 1.69, seed: 32 } },
 });
 export type CastId = keyof typeof CAST;

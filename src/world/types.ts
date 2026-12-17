@@ -17,6 +17,8 @@ export interface Climate {
   weather: [WeatherKind, number][];
   /** Degrees of latitude, for the stars. */
   latitude: number;
+  /** Degrees of heat the body has learned to bear by the time it comes here. */
+  used?: number;
 }
 /** The shape of the land in one region. All functions must be deterministic. */
 export interface LandShape {

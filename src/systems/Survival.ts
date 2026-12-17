@@ -6,7 +6,7 @@ export const AILMENTS: Record<Ailment, { name: string; note: string }> = {
   wound: { name: 'Open wound', note: 'Needs a bandage.' }, venom: { name: 'Poisoned', note: 'Keep still. It will pass.' }, grief: { name: 'Alone', note: '' },
 };
 /** What the surroundings do to the body this moment. */
-export interface Exposure { air: number; sun: number; rain: number; wind: number; fire: number; shelter: boolean; water: number; effort: number; sprinting: boolean; climbing: boolean; swimming: boolean; asleep: boolean; resting: boolean }
+export interface Exposure { air: number; sun: number; rain: number; wind: number; fire: number; shelter: boolean; water: number; effort: number; sprinting: boolean; climbing: boolean; swimming: boolean; asleep: boolean; resting: boolean; used?: number }
 export interface VitalsData { health: number; water: number; food: number; rest: number; stamina: number; heat: number; wet: number; ail: Partial<Record<Ailment, number>> }
 
 /**
@@ -55,7 +55,7 @@ export class Survival {
     const bare = e.air + e.sun * 6 - this.wet * 8 - e.wind * (e.air < 20 ? 3 : 1) + (e.shelter && e.air < 18 ? 4 : 0) + (e.asleep ? 3 : 0) + e.effort * 3;
     // A fire warms someone who is cold. Nobody sits close enough to overheat.
     this.felt = bare + e.fire * clamp(27 - bare, 0, 24);
-    const target = this.felt > 33 ? clamp((this.felt - 33) * 8, 0, 100) : this.felt < 9 ? -clamp((9 - this.felt) * 7, 0, 100) : 0;
+    const limit = 33 + (e.used ?? 0), target = this.felt > limit ? clamp((this.felt - limit) * 8, 0, 100) : this.felt < 9 ? -clamp((9 - this.felt) * 7, 0, 100) : 0;
     this.heat += (target - this.heat) * (1 - Math.exp(-hours * 1.5));
     if (this.frozen) return;
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, lerp, smooth } from '../core/math';
 import { Rng } from '../core/rng';
 import { MeshBuilder, C } from '../gen/MeshBuilder';
+import { air, SKY_GLSL } from '../gen/materials';
 import { BRIGHT, CONSTELLATIONS } from './stars';
 import type { SkyTint } from './types';
 import type { WorldClock } from './WorldClock';
@@ -37,14 +38,10 @@ export class Sky {
   constructor() {
     this.dome = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { zen: { value: this.zenith }, hor: { value: this.horizon }, sunD: { value: this.sunDir }, glow: { value: new THREE.Color() }, gk: { value: 0 } },
+      uniforms: air,
       vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z = gl_Position.w; }',
-      fragmentShader: `varying vec3 d; uniform vec3 zen,hor,sunD,glow; uniform float gk;
-        void main(){ vec3 n = normalize(d); float h = max(n.y,0.);
-          vec3 c = mix(hor, zen, pow(smoothstep(0.,.75,h), .62));
-          float s = max(dot(n, normalize(sunD)),0.);
-          c += glow*(pow(s,5.)*.55*(1.-h) + pow(s,60.)*.5)*gk;
-          gl_FragColor = vec4(c,1.);
+      fragmentShader: `varying vec3 d; ${SKY_GLSL}
+        void main(){ gl_FragColor = vec4(skyAt(normalize(d)),1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -130,7 +127,8 @@ export class Sky {
     if (this.flash.k > 0) { this.horizon.lerp(this.tmp.copy(this.flash.color), clamp(this.flash.k * 0.55)); this.zenith.lerp(this.tmp, clamp(this.flash.k * 0.22)); }
     this.fog.color.copy(this.horizon).lerp(_black, this.dark); this.fog.density = lerp(this.fogBase * w.fog * lerp(1.15, 1, day), 0.03, this.dark);
 
-    this.dome.uniforms.glow.value.copy(this.tint.dusk).lerp(this.tmp.set('#fff1c8'), smooth(0.1, 0.5, h)); this.dome.uniforms.gk.value = smooth(-0.2, 0.05, h) * (1 - cloud * 0.8);
+    air.zen.value.copy(this.zenith); air.hor.value.copy(this.horizon); air.sunD.value.copy(this.sunDir); air.dark.value = this.dark;
+    air.glow.value.copy(this.tint.dusk).lerp(this.tmp.set('#fff1c8'), smooth(0.1, 0.5, h)); air.gk.value = smooth(-0.2, 0.05, h) * (1 - cloud * 0.8);
     const night = (1 - smooth(-0.16, 0.02, h)) * (1 - clamp(cloud * 1.15)) * (1 - w.tintK);
     this.starMat.uniforms.a.value = night * (1 - moonUp * 0.35); this.starMat.uniforms.t.value = time; this.starMat.uniforms.px.value = pixel;
     (this.lines.material as THREE.LineBasicMaterial).opacity = night * this.lineAlpha * 0.6;

@@ -15,7 +15,7 @@ export function route(g: Game, tx: number, tz: number, near: number): [number, n
   while (open.length) {
     const i = pop()[1]; if (shut[i]) continue; shut[i] = 1; const ix = i % N, iz = Math.floor(i / N), x = ox + ix * G, z = oz + iz * G;
     if (dist2(x, z, tx, tz) <= near) { const out: [number, number][] = []; for (let k = i; k !== -1; k = from[k]) out.unshift([ox + (k % N) * G, oz + Math.floor(k / N) * G]); return out; }
-    const y = hgt(i); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const jx = ix + a, jz = iz + b; if (jx < 1 || jz < 1 || jx >= N - 1 || jz >= N - 1) continue; const j = jx + jz * N; if (shut[j] || !free(j)) continue; const step = Math.hypot(a, b) * G, rise = (hgt(j) - y) / step; if (rise > 1.9) continue; const c = cost[i] + step * (1 + Math.max(0, rise) * 2.5); if (c < cost[j]) { cost[j] = c; from[j] = i; push(c + dist2(ox + jx * G, oz + jz * G, tx, tz), j); } }
+    const y = hgt(i); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const jx = ix + a, jz = iz + b; if (jx < 1 || jz < 1 || jx >= N - 1 || jz >= N - 1) continue; const j = jx + jz * N; if (shut[j] || !free(j)) continue; const step = Math.hypot(a, b) * G, rise = (hgt(j) - y) / step; if (Math.abs(rise) > 1.2) continue; const c = cost[i] + step * (1 + Math.max(0, rise) * 2.5 + (Math.abs(rise) > 0.62 ? 14 : 0)); if (c < cost[j]) { cost[j] = c; from[j] = i; push(c + dist2(ox + jx * G, oz + jz * G, tx, tz), j); } }
   }
   return null;
 }
@@ -27,6 +27,7 @@ export async function play(g: Game, run: (sec: number) => Promise<unknown>, o: {
     for (; t < limit; t += 1 / 30) {
       if (errs.length) { log.push('ERROR ' + errs.join(' | ')); break; }
       if (g.state === 'loading') { await new Promise((r) => setTimeout(r, 30)); continue; }
+      if (g.state === 'menu' && g.menus.page === 'paper') { g.resume(); continue; }
       if (g.state !== 'play' || !g.world) { log.push(`state ${g.state} after ${t.toFixed(0)}s`); if (g.state === 'dead') log.push('died: ' + g.vitals.cause + ' in ' + g.beat); break; }
       const s = g.story, p = g.player, w = g.world, id = g.region!.def.id + '.' + g.beat;
       if (id !== beat) { log.push(`${id} @${t.toFixed(0)}s hp${g.vitals.health.toFixed(0)} w${g.vitals.water.toFixed(0)} f${g.vitals.food.toFixed(0)} r${g.vitals.rest.toFixed(0)} ${g.clock.label()}`); beat = id; since = t; if (o.until && id.endsWith('.' + o.until)) break; }
@@ -36,7 +37,9 @@ export async function play(g: Game, run: (sec: number) => Promise<unknown>, o: {
       if (g.vitals.water < 18) { log.push(`(thirsty in ${g.beat} at ${(t - since).toFixed(0)}s)`); g.vitals.water = 70; } if (g.vitals.food < 12) { log.push(`(hungry in ${g.beat})`); g.vitals.food = 70; } if (g.vitals.health < 25) { log.push(`(weak in ${g.beat})`); g.vitals.health = 80; }
       if (g.hud.choosing) { hold('KeyW', false); hold('KeyE', false); g.hud.key('Digit1'); } else if ((enter += 1 / 30) > 0.7) { enter = 0; tap('Enter'); }
       hold('KeyG', false); let target: [number, number, number] | null = null, use = false; const a = s.people.get('alvarez'), text = g.objectiveText;
-      const snake = s.snakes?.[0]; if (snake && snake.wantRaise > 0.5 && !p.locked) { p.yaw = headingTo(p.pos.x, p.pos.z, snake.x, snake.z) + Math.PI; p.pitch = Math.atan2(snake.y + 0.75 - p.pos.y - 1.5, dist2(snake.x, snake.z, p.pos.x, p.pos.z)); hold('KeyW', false); await run(1 / 30); continue; }
+      const snake = s.snakes?.[0]; if (snake && !snake.gone && snake.wantRaise > 0.5 && !p.locked && !g.weapon.targets.length) { p.yaw = headingTo(p.pos.x, p.pos.z, snake.x, snake.z) + Math.PI; p.pitch = Math.atan2(snake.y + 0.75 - p.pos.y - 1.5, dist2(snake.x, snake.z, p.pos.x, p.pos.z)); hold('KeyW', false); await run(1 / 30); continue; }
+      const aim = g.weapon.targets[0]; if (aim && !p.locked && g.bag.loaded > 0) { const d = dist2(aim.pos.x, aim.pos.z, p.pos.x, p.pos.z); p.yaw = headingTo(p.pos.x, p.pos.z, aim.pos.x, aim.pos.z) + Math.PI; p.pitch = Math.atan2(aim.pos.y - p.pos.y - 1.5, d); hold('KeyW', false); hold('KeyE', false); if (p.hold !== 'rifle' && p.hold !== 'aim') tap('KeyQ'); else if (Math.floor(t * 30) % 45 === 0) g.input.fireHit = true; await run(1 / 30); continue; }
+      if (/^Fire/.test(text) && !p.locked && g.bag.loaded > 0) { hold('KeyW', false); if (p.hold !== 'rifle' && p.hold !== 'aim') tap('KeyQ'); else if (Math.floor(t * 30) % 45 === 0) g.input.fireHit = true; await run(1 / 30); continue; }
       if (s.hands && needle) { const n = needle as [number, number, number], mid = (n[1] + n[2]) / 2; hold('KeyW', false); hold('KeyE', Math.abs(n[0] - mid) < (n[2] - n[1]) * 0.3); await run(1 / 30); continue; }
       const back = /Back away/.test(text), cold = w.fires.find((f) => !f.endless && f.lit && f.fuel < 1.1 && dist2(f.x, f.z, p.pos.x, p.pos.z) < 30);
       if (cold && g.bag.has('wood') && s.clock.rate > 1) { target = [cold.x, cold.z, 1.8]; use = true; }

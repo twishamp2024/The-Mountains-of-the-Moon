@@ -3,6 +3,7 @@ import { ACTION_NAMES, defaults, keyLabel, saveSettings, type Action } from '../
 import { ITEMS, type ItemDef, type ItemId } from '../systems/items';
 import { AILMENTS, type Ailment } from '../systems/Survival';
 import { SLOTS, type Slot } from '../systems/Save';
+import type { PaperId } from '../story/papers';
 import { drawMap } from './MapView';
 import { el } from './dom';
 
@@ -59,7 +60,7 @@ export class Menus {
     this.panel('bag', 'Satchel', [el('div.cols', {}, el('div', {}, el('h3', {}, 'Condition'), el('p', {}, `${word(v.health, ['Strong', 'Bruised and tired', 'Hurt', 'In danger'])}. ${word(v.water, ['Not thirsty', 'A little thirsty', 'Thirsty', 'Parched'])}. ${word(v.food, ['Well fed', 'Could eat', 'Hungry', 'Starving'])}. ${word(v.rest, ['Rested', 'Beginning to tire', 'Tired', 'Exhausted'])}.`), ...ail,
       el('div.row', {}, el('span', {}, `Water: ${Math.floor(bag.water)} of ${bag.waterMax} drinks`, el('br'), el('small', {}, bag.water ? (bag.clean ? 'Clean.' : 'Not boiled. It may make me ill.') : 'Fill the bottles at any pool or stream.')), el('button', { disabled: bag.water < 1, onclick: () => { this.g.drink(); again(); } }, 'Drink')), groups[0], groups[1]), el('div', {}, groups[2], groups[3], groups[4]))], back, false, 'Close');
   }
-  paper(id: 'letter' | 'gattiletter', back: () => void) { const t = this.g.papers[id]; this.panel('paper', t.title, t.body.map((p) => el('p', {}, p)), back, true); }
+  paper(id: PaperId, back: () => void) { const t = this.g.papers[id]; this.panel('paper', t.title, t.body.map((p) => el('p', {}, p)), back, true); }
   journal(back: () => void) {
     const { journal, notes } = this.g, cur = this.g.region?.def.id, list = journal.slice().reverse(), life = notes();
     this.panel('journal', 'Notebook', [el('div.cols', {}, el('div', {}, el('h3', {}, 'Now'), el('p', {}, this.g.objectiveText || 'Nothing pressing.'), this.g.objectiveHint && el('p.dim', {}, el('em', {}, this.g.objectiveHint)), el('h3', {}, 'What I have written'), ...(list.length ? list.slice(0, 60).map((e) => el('div.entry', {}, el('small', {}, `${e.region}, day ${e.day + 1}, ${Math.floor(e.hour)}:${String(Math.floor((e.hour % 1) * 60)).padStart(2, '0')}`), e.text)) : [el('p.dim', {}, 'The first page is still empty.')])), el('div', {}, ...life.flatMap(([t, items]) => [el('h3', {}, t), ...items.map((i) => el('p', {}, i))]), life.length ? '' : el('p.dim', {}, cur ? 'Places, animals and stars I come to know will be noted here.' : '')))].filter(Boolean) as HTMLElement[], back, false, 'Close');

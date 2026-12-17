@@ -7,6 +7,7 @@ import { Animal, Snake } from '../entities/Animal';
 import type { QuadKind } from '../gen/animals';
 import type { Interactable } from '../world/World';
 import { CAST, type CastId } from './cast';
+import type { PaperId } from './papers';
 
 export interface Beat {
   id: string;
@@ -55,6 +56,8 @@ export class Story {
     this.g.hud.say('', '', 'speech'); if (pr) pr.talking = 0;
   }
   async choose(prompt: string, options: string[]): Promise<number> { if (this.auto) return 0; return this.both(this.g.hud.choose(prompt, options)); }
+  /** Opens a document and waits until it is put away. */
+  async read(id: PaperId) { if (this.auto) return; this.sfx.play('page'); this.g.openMenu(() => this.g.menus.paper(id, () => this.g.resume())); await this.until(() => this.g.state === 'play'); }
   /** Full-screen words on black: chapter names and passages of time. */
   async card(title: string, lines: string[] = [], hold = 3.2) { if (this.auto) return; await this.fade(1, 0.8); this.g.hud.card(title, lines); let t = hold + lines.join('').length * 0.045, early = 0.6; this.g.skip = false; await this.until((dt) => { t -= dt; early -= dt; if (this.g.skip && early < 0) { this.g.skip = false; return true; } return t <= 0; }); this.g.hud.card('', []); }
   async fade(to: number, sec = 1) { this.g.hud.fade(to, this.auto ? 0 : sec); await this.wait(sec); }

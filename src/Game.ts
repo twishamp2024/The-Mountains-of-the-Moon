@@ -85,7 +85,7 @@ export class Game {
   }
   /** Builds a region and starts its story, from the beginning or from a save. */
   async enter(id: string, from?: SaveData) {
-    const def = regionById(id); this.unload(); const gen = this.gen; this.state = 'loading'; this.input.enabled = false; this.hud.clear(); this.hud.show(false); this.hud.fade(0, 0);
+    const def = regionById(id); this.unload(); const gen = this.gen; this.state = 'loading'; this.input.enabled = false; this.hud.clear(); this.setObjective(''); this.hud.show(false); this.hud.fade(0, 0);
     const bar = this.menus.loading(def.name, def.intro); await frame();
     const w = new World(def.land, def.waters, def.climate, def.lights ?? 3), q = QUALITY[this.settings.quality];
     await w.terrain.build((k) => bar(k * 0.8), q.view); if (def.roof) await w.addRoof(def.roof); if (gen !== this.gen) { w.dispose(); return; }
@@ -182,7 +182,7 @@ export class Game {
     // The body and the world around it
     const fire = w.fireNear(p.pos.x, p.pos.z, 9), fk = fire ? fire.strength * smooth(9, 2, dist2(p.pos.x, p.pos.z, fire.x, fire.z)) : 0, roof = this.weather.sheltered, shade = roof || w.colliders.shade(p.pos.x, p.pos.z, p.pos.y), air = this.air(p.pos.y);
     v.mercy = this.story.scene || !!this.flags.mercy;
-    v.update(dt, hours, { air, sun: shade ? 0 : c.daylight * Math.max(0, c.sunHeight) * (1 - this.weather.cloud * 0.8), rain: roof ? 0 : this.weather.rain, wind: roof ? 0 : this.weather.wind, fire: fk, shelter: roof, water: p.depth, effort: clamp(p.speed / 6), sprinting: p.sprinting, climbing: p.mode === 'climb' && p.speed > 0.1, swimming: p.mode === 'swim', asleep: this.asleep && p.pose === 'lie', resting: this.asleep || !!p.pose });
+    v.update(dt, hours, { air, sun: shade ? 0 : c.daylight * Math.max(0, c.sunHeight) * (1 - this.weather.cloud * 0.8), rain: roof ? 0 : this.weather.rain, wind: roof ? 0 : this.weather.wind, fire: fk, shelter: roof, water: p.depth, effort: clamp(p.speed / 6), sprinting: p.sprinting, climbing: p.mode === 'climb' && p.speed > 0.1, swimming: p.mode === 'swim', asleep: this.asleep && p.pose === 'lie', resting: this.asleep || !!p.pose, used: def.climate.used });
     this.noise = Math.max(0, this.noise - dt * 1.4); const night = c.isNight || this.sky.dark > 0.6;
     const sense: Sense = { x: p.pos.x, y: p.pos.y, z: p.pos.z, noise: this.noise, crouching: p.crouching, inWater: p.depth > 0.5, light: Math.max(this.torch ? 0.42 : 0, fk > 0.15 ? 1 : 0), facing: p.yaw + Math.PI, speed: p.speed, safe: !!this.flags.safe || this.state === 'dead', weak: v.weakness };
     const host: AnimalHost = { world: w, hour: c.hour, night, calm: this.story.scene || !!this.flags.calm || this.asleep, voice: (k, x, y, z, l) => this.audio.voice(k, x, y, z, l), bite: (a, d) => this.bitten(a, d) };

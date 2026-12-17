@@ -1,4 +1,6 @@
-import { Vector3 } from 'three';
+import { Mesh, Vector3 } from 'three';
+import { glow } from '../gen/materials';
+import { C, MeshBuilder } from '../gen/MeshBuilder';
 import { tent } from '../gen/props';
 import type { Placed, World } from '../world/World';
 import type { ItemId } from '../systems/items';
@@ -61,6 +63,16 @@ export async function nightWatch(s: Story, fire: Fire, until: number, o: { kinds
   try { await s.until(() => { for (const a of list) if (a.state === 'roam' || a.state === 'graze' || a.state === 'rest') a.set('circle', 60); if (fire.lit && fire.fuel < 0.8 && !warned) { warned = true; s.g.think('The fire is sinking.'); } else if (fire.fuel > 1.2) warned = false; if (lines.length && (s.clock.t - start) / need > lines[0][0]) void Promise.resolve(lines.shift()![1]()).catch(() => {}); return s.clock.t >= end; }); }
   finally { s.clock.rate = 1; for (const a of list) { if (a.state !== 'dead') { a.scare(1); a.set('leave', 20); } } }
 }
+/** Lets the player throw burning sticks from a fire at whatever has come too close. Costs a little of the fire. Returns the way to stop. */
+export function brands(s: Story, fire: Fire): () => void {
+  const b = new MeshBuilder(8); b.limb([0, 0, -0.3], [0, 0, 0.2], 0.03, 0.025, C('#3a2a1e'), 5); b.blob([0, 0, 0.26], [0.07, 0.07, 0.13], C('#ff8a2a'), { detail: 0, jitter: 0.2 }); const g = b.build(), m = new Mesh(g, glow), w = s.w, light = w.light([0, -50, 0], '#ff9a4a', 0, 12, 1); m.visible = false; w.group.add(m); w.disposers.push(() => g.dispose());
+  let k = 2, dir = new Vector3(), on = true, from = new Vector3(); const id = 'brand';
+  w.updaters.push((dt) => { if (k >= 2) return; k += dt * (k < 1 ? 1.25 : 0.3); const q = Math.min(1, k), x = from.x + dir.x * q * 10, z = from.z + dir.z * q * 10, y = q < 1 ? from.y + (w.y(x, z) - from.y) * q + Math.sin(q * 3.14) * 2.2 : w.y(x, z) + 0.08; m.position.set(x, y, z); if (q < 1) m.rotation.x += dt * 11; else if (!m.userData.down) { m.userData.down = true; s.sfx.play('crack', { at: [x, y, z] }); for (const a of s.g.wild!.animals) if (dist2(a.x, a.z, x, z) < 9 && a.state !== 'dead' && a.state !== 'scripted') { a.scare(1); a.set('leave', 5); } } light.pos.copy(m.position); light.power = 16 * clamp(2 - k); m.visible = k < 2; });
+  w.addItem({ id, pos: new Vector3(fire.x, fire.y + 0.5, fire.z), radius: 2.6, label: 'Throw a burning stick', hold: 0.15, enabled: () => on && fire.lit && fire.fuel > 1.2 && k > 1 && !s.hands, act: () => { const a = nearest(s, fire), f = s.p.forward; fire.fuel -= 0.22; from = s.p.pos.clone().setY(s.p.pos.y + 1.5); dir = a && dist2(a.x, a.z, s.p.pos.x, s.p.pos.z) < 22 ? new Vector3(a.x - from.x, 0, a.z - from.z).normalize() : new Vector3(f.x, 0, f.z).normalize(); k = 0; m.userData.down = false; s.sfx.play('rustle'); } });
+  return () => { on = false; w.items.delete(id); };
+}
+/** The animal outside the firelight that the player is most nearly facing. */
+function nearest(s: Story, fire: Fire): Animal | null { const f = s.p.forward; let best: Animal | null = null, bs = 1e9; for (const a of s.g.wild!.animals) { const d = dist2(a.x, a.z, fire.x, fire.z); if (a.state === 'dead' || d > 24) continue; const c = ((a.x - s.p.pos.x) * f.x + (a.z - s.p.pos.z) * f.z) / (dist2(a.x, a.z, s.p.pos.x, s.p.pos.z) || 1), k = d - c * 14; if (k < bs) { bs = k; best = a; } } return best; }
 /** Makes sure the fire for a story night exists, and that there is something to feed it with. */
 export function storyFire(s: Story, x: number, z: number, fuel = 3): Fire { let f = s.w.fires.find((k) => dist2(k.x, k.z, x, z) < 1.5); if (!f) f = s.w.addFire(x, z, fuel); else if (f.fuel < fuel) f.add(fuel - f.fuel); return f; }
 /** Waits while the player gathers something, updating the objective. */
