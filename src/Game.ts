@@ -92,7 +92,7 @@ export class Game {
     this.world = w; this.wild = new Wild(w); this.region = { def, seen: new Explored(def.land.size[0], def.land.size[1], this.explored[id]) }; this.story = new Story(this);
     bar(0.85); await frame(); def.build({ w, wild: this.wild, g: this }); bar(0.95); await frame();
     this.scene.add(w.group); w.group.add(this.player.rig.group);
-    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = !!def.dark; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = this.player.carried = false; this.camera.shot = null; this.weapon.targets = [];
+    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = !!def.dark; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.weather.canopy = 0; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = this.player.carried = false; this.camera.shot = null; this.weapon.targets = [];
     if (from) { this.clock.t = from.clock.t; this.clock.moonAge = from.clock.moonAge; this.player.teleport(from.player.x, from.player.z, from.player.yaw + Math.PI, w, from.player.y + 0.2); this.camera.third = from.player.third; from.fires?.forEach(([x, z, f]) => w.addFire(x, z, f)); }
     else { const s = def.start; if (Math.abs(this.clock.hour - s.hour) > 0.1) this.clock.skipTo(s.hour); if (s.moonAge !== undefined) this.clock.moonAge = s.moonAge; this.player.teleport(s.x, s.z, s.heading, w); }
     this.weather.snap(this.clock); this.camera.snap(); if (w.scatter.grass) w.scatter.grass.avoid = w.shelters; w.scatter.force(); this.clock.rate = 1; this.clock.paused = false;
@@ -197,7 +197,7 @@ export class Game {
     if (this.torch) { this.bag.charge -= hours / 7; if (this.bag.charge <= 0 && !this.newCell()) { this.torch = false; if (p.hold === 'torch') p.hold = 'none'; this.think('The torch is dead.'); } if (p.hold === 'none' && p.mode === 'walk' && !p.pose) p.hold = 'torch'; }
     const f = p.forward; this.lamp.intensity = this.torch ? lerp(18, 72, clamp(this.bag.charge * 5)) * (this.bag.charge < 0.06 ? 0.6 + 0.4 * Math.sin(this.time * 31) : 1) : 0; this.lamp.position.set(p.pos.x + f.x * 0.3 + f.z * -0.18, p.pos.y + (p.crouching ? 0.85 : 1.3), p.pos.z + f.z * 0.3 + f.x * 0.18); this.lampTo.position.copy(this.lamp.position).addScaledVector(f, 9);
     const q = QUALITY[s.quality], cp = camera.cam.position; this.sky.setView(camera.cam); this.sky.lineAlpha += ((this.glass && night ? 1 : 0) - this.sky.lineAlpha) * Math.min(1, dt * 3); this.sky.update(c, this.weather, cp, p.pos, this.time, this.renderer.getPixelRatio());
-    w.terrain.update(camera.cam); w.scatter.update(p.pos.x, p.pos.z, q.scatter, q.grass); this.renderer.toneMappingExposure = lerp(1.25, 1, c.daylight);
+    w.terrain.update(camera.cam); w.scatter.update(p.pos.x, p.pos.z, q.scatter, q.grass, this.camera.cam); this.renderer.toneMappingExposure = lerp(1.25, 1, c.daylight);
 
     // Sound
     const wt = w.nearWater(p.pos.x, p.pos.z, 9) ? (w.nearWater(p.pos.x, p.pos.z, 3) ? 1 : 0.45) : 0, threat = this.wild!.threat(p.pos.x, p.pos.z), day = c.daylight; cp && this.audio.listener(cp.x, cp.y, cp.z, f.x, f.z);
@@ -207,9 +207,11 @@ export class Game {
     // Slower checks
     if ((this.slowT -= dt) < 0) { this.slowT = 0.5; this.survey(); if (live && (this.autosave -= 0.5) < 0) this.save('auto'); }
     if (this.glass) this.observe(dt); else this.lookT = 0;
-    const rifle = p.hold === 'rifle' || p.hold === 'aim'; let cmp: number | null = null; if (this.bag.has('compass')) { cmp = ((-p.yaw * 180) / Math.PI + 360) % 360; if (def.marker === false) cmp = (cmp + Math.sin(this.time * 0.35) * 120 + Math.sin(this.time * 1.3) * 25 + this.time * 14 + 720) % 360; }
+    const rifle = p.hold === 'rifle' || p.hold === 'aim'; let cmp: number | null = null; if (this.bag.has('compass')) { cmp = ((-p.yaw * 180) / Math.PI + 360) % 360; if (this.lostNeedle) cmp = (cmp + Math.sin(this.time * 0.35) * 120 + Math.sin(this.time * 1.3) * 25 + this.time * 14 + 720) % 360; }
     this.hud.update(dt, v, { time: this.bag.has('book') ? c.label() : '', part: c.part(), temp: v.felt, compass: cmp, gear: rifle ? `${this.bag.loaded} loaded, ${this.bag.count('cartridge')} more` : this.torch ? `Torch ${Math.ceil(this.bag.charge * 100)}%${this.bag.has('battery') ? ` + ${this.bag.count('battery')}` : ''}` : '', aim: p.hold === 'aim', scene: this.story.scene });
   }
+  /** The compass wanders here, so no position can be marked either. */
+  get lostNeedle() { return this.region?.def.marker === false || !!this.flags.needle; }
   /** Air temperature: coldest before dawn, hottest mid-afternoon, colder with height. */
   air(y: number) { const a = this.region!.def.climate, k = (Math.cos(((this.clock.hour - 14.5) / 24) * Math.PI * 2) + 1) / 2; return a.min + (a.max - a.min) * k - Math.max(0, y - (this.region!.def.base ?? 0)) * 0.045 - this.weather.rain * 4 - this.weather.cloud * 2 * k; }
   private newCell() { if (!this.bag.take('battery')) return false; this.bag.charge = 1; return true; }

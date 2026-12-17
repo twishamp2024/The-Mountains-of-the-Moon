@@ -21,7 +21,7 @@ export function buildWater(bodies: WaterBody[]): THREE.Group {
     const cell = Math.max(2.5, Math.min(9, Math.max(b.w, b.d) / 70)), geo = new THREE.PlaneGeometry(b.w, b.d, Math.ceil(b.w / cell), Math.ceil(b.d / cell));
     geo.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(geo, material(b.color ?? '#3f7f8c'));
-    m.position.set(b.x, b.level, b.z); m.receiveShadow = true; m.renderOrder = 1; g.add(m);
+    m.name = b.name; m.position.set(b.x, b.level, b.z); m.receiveShadow = true; m.renderOrder = 1; g.add(m);
   }
   return g;
 }

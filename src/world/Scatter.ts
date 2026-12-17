@@ -25,7 +25,8 @@ class Layer {
     this.items.push(x, y, z, rot, scale, tint, tilt);
     const b = this.bins.get(k); if (b) b.push(i); else this.bins.set(k, [i]);
   }
-  refresh(px: number, pz: number, k: number) {
+  /** `view` is the direction the camera looks (x, z) and the cosine of the cone to keep. Plants outside it and not close by are skipped. */
+  refresh(px: number, pz: number, k: number, view: readonly [number, number, number]) {
     let n = 0, f = 0;
     const R = this.farR * k, r2 = (this.nearR * k) ** 2, R2 = R * R, b = Math.ceil(R / BIN), ci = Math.floor(px / BIN), cj = Math.floor(pz / BIN), a = this.items;
     // Rings from the centre outward, so the nearest plants win if a limit is reached.
@@ -35,7 +36,7 @@ class Layer {
       if (!bin) continue;
       for (const o of bin) {
         const dx = a[o] - px, dz = a[o + 2] - pz, d = dx * dx + dz * dz;
-        if (d > R2) continue;
+        if (d > R2 || (d > 2500 && dx * view[0] + dz * view[1] < view[2] * Math.sqrt(d))) continue;
         const close = d < r2 && n < 420;
         if (!close && f >= this.cap) continue;
         const s = a[o + 4] * (d > R2 * 0.8 ? clamp((1 - d / R2) / 0.2, 0.05, 1) : 1), t = a[o + 5];
@@ -62,7 +63,7 @@ export interface ScatterOpts {
 export class Scatter {
   readonly group = new THREE.Group();
   private layers: Layer[] = [];
-  private lx = 1e9; private lz = 1e9; private turn = 0;
+  private lx = 1e9; private lz = 1e9; private turn = 0; private vx = 0; private vz = 0;
   grass: Grass | null = null;
   constructor(private terrain: Terrain, private colliders: Colliders) {}
 
@@ -86,8 +87,13 @@ export class Scatter {
     l.add(x, y, z, r, s, t, tilt);
     if (block && l.sp.radius > 0) this.colliders.add({ kind: 'cyl', x, z, r: l.sp.radius * s, y0: y - 1, y1: y + l.sp.height * s });
   }
-  update(px: number, pz: number, quality: number, density: number) {
-    if (Math.hypot(px - this.lx, pz - this.lz) > 7 || quality !== this.turn) { this.lx = px; this.lz = pz; this.turn = quality; for (const l of this.layers) l.refresh(px, pz, quality); }
+  update(px: number, pz: number, quality: number, density: number, cam?: THREE.PerspectiveCamera) {
+    // Looking steeply up or down shows a wider part of the horizon, so nothing is skipped then.
+    const v = cam?.getWorldDirection(_p), l = v ? Math.hypot(v.x, v.z) : 0, vx = l > 0.6 ? v!.x / l : 0, vz = l > 0.6 ? v!.z / l : 0;
+    if (Math.hypot(px - this.lx, pz - this.lz) > 7 || quality !== this.turn || vx * this.vx + vz * this.vz < 0.955 && (l > 0.6 || this.vx || this.vz)) {
+      this.lx = px; this.lz = pz; this.turn = quality; this.vx = vx; this.vz = vz;
+      const half = cam ? Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) + 0.42 : Math.PI, cone = [vx, vz, l > 0.6 ? Math.cos(Math.min(half, 3.1)) : -2] as const; for (const k of this.layers) k.refresh(px, pz, quality, cone);
+    }
     this.grass?.update(px, pz, density);
   }
   force() { this.lx = 1e9; this.grass?.force(); }

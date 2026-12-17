@@ -95,6 +95,13 @@ export const broadleaf = (seed: number, bloom?: string, dark = '#2b5a2c', light 
   }
 });
 
+/** A great cottonwood wrapped in a flowering creeper: white and red blooms hanging in ropes. */
+export const cottonwood = (seed: number) => species(seed, 1, 20, 'tree', (b, low) => {
+  const bark = C('#b9ad95'), lf = leafy(C('#3f6b34'), C('#8fae58')); b.loft([{ p: [0, -0.5, 0], rx: 1.7 }, { p: [0, 1.4, 0], rx: 0.95 }, { p: [0.3, 7, 0], rx: 0.75 }, { p: [0, 12, 0.2], rx: 0.6 }], { segs: low ? 5 : 8, color: bark, capA: false });
+  for (let i = 0; i < 6; i++) { const a = around(i, 6, b.rng.sym(0.3)), tip = branch(b, [0.1, 10 + b.rng.next() * 2, 0.1], [Math.cos(a), 0.5, Math.sin(a)], b.rng.range(4.5, 6.5), 0.32, 0.1, bark, { segs: low ? 3 : 5 }); b.blob([tip[0], tip[1] + 0.6, tip[2]], [3, 1.6, 3], lf, { detail: low ? 0 : 1, jitter: 0.24, flatBottom: 0.3 });
+    if (!low) for (let k = 0; k < 4; k++) { const x = tip[0] * (0.35 + k * 0.2), z = tip[2] * (0.35 + k * 0.2), y = tip[1] - 0.4, l = b.rng.range(3.5, 8.2); b.limb([x, y, z], [x + b.rng.sym(0.3), y - l, z + b.rng.sym(0.3)], 0.05, 0.03, C('#4d6b33'), 3); for (let j = 1; j < 7; j++) b.blob([x + b.rng.sym(0.22), y - (l * j) / 6.5, z + b.rng.sym(0.22)], b.rng.range(0.14, 0.27), j % 3 === k % 3 ? C('#c8352f') : C('#f3eee0'), { detail: 0, jitter: 0.2 }); } }
+  for (let i = 0; i < 26; i++) { const t = i / 26, a = t * 19, r = 1.5 - t * 0.85; b.blob([Math.cos(a) * r, 0.2 + t * 10, Math.sin(a) * r], [0.22, 0.3, 0.22], i % 4 === 0 ? C('#f3eee0') : i % 4 === 2 ? C('#c8352f') : C('#4d6b33'), { detail: 0 }); }
+});
 export const palm = (seed: number) => species(seed, 0.28, 9, 'tree', (b, low) => {
   const top = branch(b, [0, -0.3, 0], [b.rng.sym(0.3), 1, b.rng.sym(0.3)], b.rng.range(6, 8), 0.26, 0.16, C('#85735b'), { n: 5, bend: 0.08, segs: low ? 4 : 6 }), n = low ? 7 : 12;
   for (let i = 0; i < n; i++) {

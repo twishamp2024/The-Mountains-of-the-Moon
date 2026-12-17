@@ -35,12 +35,13 @@ export async function play(g: Game, run: (sec: number) => Promise<unknown>, o: {
       if (g.vitals.health < hp - 4) hits++; hp = g.vitals.health;
       if (g.vitals.water < 18) { log.push(`(thirsty in ${g.beat} at ${(t - since).toFixed(0)}s)`); g.vitals.water = 70; } if (g.vitals.food < 12) { log.push(`(hungry in ${g.beat})`); g.vitals.food = 70; } if (g.vitals.health < 25) { log.push(`(weak in ${g.beat})`); g.vitals.health = 80; }
       if (g.hud.choosing) { hold('KeyW', false); hold('KeyE', false); g.hud.key('Digit1'); } else if ((enter += 1 / 30) > 0.7) { enter = 0; tap('Enter'); }
-      let target: [number, number, number] | null = null, use = false; const a = s.people.get('alvarez'), text = g.objectiveText;
+      hold('KeyG', false); let target: [number, number, number] | null = null, use = false; const a = s.people.get('alvarez'), text = g.objectiveText;
       const snake = s.snakes?.[0]; if (snake && snake.wantRaise > 0.5 && !p.locked) { p.yaw = headingTo(p.pos.x, p.pos.z, snake.x, snake.z) + Math.PI; p.pitch = Math.atan2(snake.y + 0.75 - p.pos.y - 1.5, dist2(snake.x, snake.z, p.pos.x, p.pos.z)); hold('KeyW', false); await run(1 / 30); continue; }
       if (s.hands && needle) { const n = needle as [number, number, number], mid = (n[1] + n[2]) / 2; hold('KeyW', false); hold('KeyE', Math.abs(n[0] - mid) < (n[2] - n[1]) * 0.3); await run(1 / 30); continue; }
       const back = /Back away/.test(text), cold = w.fires.find((f) => !f.endless && f.lit && f.fuel < 1.1 && dist2(f.x, f.z, p.pos.x, p.pos.z) < 30);
       if (cold && g.bag.has('wood') && s.clock.rate > 1) { target = [cold.x, cold.z, 1.8]; use = true; }
-      else if (/torch/.test(text) && !g.torch) tap('KeyF');
+      else if (/torch/.test(text + g.objectiveHint) && !g.torch) tap('KeyF');
+      else if (/field glass/.test(text) && s.goal && s.goal.r > 300) { p.yaw = headingTo(p.pos.x, p.pos.z, s.goal.x, s.goal.z) + Math.PI; p.pitch = 0; hold('KeyW', false); hold('KeyG', true); await run(1 / 30); continue; }
       else if (/^Gather|hole|Catch a fish/.test(text)) { let d = 1e9; for (const i of w.items.values()) if (/Pick up|Cut |Break|Cast|hole/i.test(i.label) && (!i.enabled || i.enabled())) { const q = dist2(i.pos.x, i.pos.z, p.pos.x, p.pos.z); if (q < d) { d = q; target = [i.pos.x, i.pos.z, 1.1]; } } use = true; }
       else if (s.goal) { const item = [...w.items.values()].some((i) => dist2(i.pos.x, i.pos.z, s.goal!.x, s.goal!.z) < 0.3 && !i.id.startsWith('look')); target = [s.goal.x, s.goal.z, item ? 1.3 : s.goal.r * 0.6]; use = item; }
       else if (a && /Follow|Stay|with Alvarez/.test(text)) target = [a.x, a.z, 4];

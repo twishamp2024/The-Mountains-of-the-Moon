@@ -66,8 +66,8 @@ export class Menus {
   }
   map(back: () => void) {
     const g = this.g, r = g.region!; if (!r.def.map) { this.panel('map', 'No map', [el('p', {}, r.def.noMap ?? 'There is no map of this place.')], back, true, 'Close'); return; }
-    const c = drawMap(g.world!, r.seen, g.found, r.def.id, r.def.name, r.def.marker === false ? null : { x: g.player.pos.x, z: g.player.pos.z, yaw: g.player.yaw }, g.mapMarks());
-    this.panel('map', '', [el('div.mapwrap', {}, c), r.def.marker === false ? el('p.dim', {}, 'The compass cannot be trusted here, so I cannot mark where I am.') : ''], back, false, 'Close');
+    const c = drawMap(g.world!, r.seen, g.found, r.def.id, r.def.name, g.lostNeedle ? null : { x: g.player.pos.x, z: g.player.pos.z, yaw: g.player.yaw }, g.mapMarks());
+    this.panel('map', '', [el('div.mapwrap', {}, c), g.lostNeedle ? el('p.dim', {}, 'The compass cannot be trusted here, so I cannot mark where I am.') : ''], back, false, 'Close');
   }
   camp(title: string, lines: string[], acts: { label: string; run: () => void; off?: boolean; note?: string }[], back: () => void) { this.panel('camp', title, [...lines.map((l) => el('p', {}, l)), el('div.stack', { style: 'margin-top:1em' }, ...acts.map((a) => el('button', { disabled: !!a.off, onclick: a.run }, a.label, a.note ? el('small', { style: 'display:block;opacity:.75' }, a.note) : '')))], back, true, 'Leave it'); }
 

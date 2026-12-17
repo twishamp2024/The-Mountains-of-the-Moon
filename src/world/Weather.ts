@@ -28,6 +28,8 @@ export class Weather {
   readonly group = new THREE.Group();
   /** Set when lightning strikes, for sound and light. */
   onLightning: ((distance: number) => void) | null = null;
+  /** 0..1: how far a closed canopy overhead shuts out the light. Set by the region. */
+  canopy = 0;
   /** Covered places such as tents keep the rain out. */
   sheltered = false;
   private drops: THREE.LineSegments; private motes: THREE.Points;

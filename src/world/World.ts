@@ -58,6 +58,8 @@ export class World {
     for (const b of this.waters) if (Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.d / 2) { const d = b.level - this.terrain.height(x, z); if (d > 0) return { body: b, depth: d }; }
     return null;
   }
+  /** Raises or lowers a body of water, as in a flood. */
+  setWater(name: string, level: number) { for (const b of this.waters) if (b.name === name) b.level = level; const m = this.group.getObjectByName(name); if (m) m.position.y = level; }
   nearWater(x: number, z: number, r = 2.2): WaterBody | null {
     for (let i = 0; i < 9; i++) { const a = i * 0.785, k = i === 8 ? 0 : r, w = this.water(x + Math.cos(a) * k, z + Math.sin(a) * k); if (w) return w.body; }
     return null;

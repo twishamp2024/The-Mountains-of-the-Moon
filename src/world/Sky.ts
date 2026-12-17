@@ -162,12 +162,12 @@ export class Sky {
     const moonTime = h < -0.06, dir = moonTime ? this.moonDir : this.sunDir, up = clamp(dir.y * 1.2 + 0.05);
     const k = moonTime ? 0.15 + moonUp * 0.95 : 3.5 * smooth(-0.06, 0.28, h);
     this.sun.color.copy(moonTime ? this.tmp.set('#9db8f2') : this.tmp.copy(this.tint.dusk).lerp(_white, smooth(0.02, 0.42, h)));
-    this.sun.intensity = this.dark ? 0 : (moonTime && dir.y < 0.02 ? 0 : k) * lerp(1, 0.22, cloud) * (moonTime ? up : 1);
+    this.sun.intensity = this.dark ? 0 : (moonTime && dir.y < 0.02 ? 0 : k) * lerp(1, 0.22, cloud) * (moonTime ? up : 1) * lerp(1, 0.4, w.canopy);
     const t = _t.copy(focus), texel = 124 / Math.max(this.sun.shadow.mapSize.x, 1);
     t.set(Math.round(t.x / texel) * texel, Math.round(t.y / texel) * texel, Math.round(t.z / texel) * texel);
     this.sun.target.position.copy(t); this.sun.position.copy(t).addScaledVector(dir.y < 0.06 ? _p.set(dir.x, 0.06, dir.z).normalize() : dir, 160);
     this.hemi.color.copy(this.zenith).lerp(this.horizon, 0.45).lerp(_white, 0.22 * day); this.hemi.groundColor.copy(this.tint.ground).multiplyScalar(lerp(0.25, 0.8, day));
-    this.hemi.intensity = this.dark ? 0.12 : lerp(1.75 + moonUp * 1.2, 1.9, day) * lerp(1, 0.85, w.gloom) + this.flash.k * 0.9;
+    this.hemi.intensity = this.dark ? 0.12 : lerp(1.75 + moonUp * 1.2, 1.9, day) * lerp(1, 0.85, w.gloom) * lerp(1, 0.62, w.canopy * day) + this.flash.k * 0.9;
     if (this.flash.k > 0.01) this.hemi.color.lerp(this.flash.color, clamp(this.flash.k * 0.6));
   }
   /** The view matrix must be supplied before `update` so the moon's phase faces the right way. */
