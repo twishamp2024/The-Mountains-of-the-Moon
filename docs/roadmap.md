@@ -1,6 +1,6 @@
 # Roadmap and Checklist
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ## Assessment at the start
 
@@ -41,26 +41,33 @@ A box is ticked only after the feature has been tested.
 - [x] Region loading and disposal (savanna loads in under one second on the development Mac)
 - [x] Continuous world clock, one real minute per game hour
 - [x] Day, dusk, moonlight, stars
-- [ ] Rain, storm, dust, mist and ash seen in play
+- [x] Rain, storm, dust, mist and ash seen in play
 
 ### Player and cameras
 - [x] Walk, sprint, jump, crouch, swim, climb (unit tests and browser)
 - [x] Collision with walls, platforms and region edge
 - [x] First and third person, switching without changing position
-- [ ] Camera collision reviewed in tight places
+- [x] Camera collision in tight places (station hut, mine and Gatti's cave, 72 directions each)
 
 ### Systems
 - [x] Inventory limits, survival rules, save round trip, damaged-save recovery (unit tests)
-- [ ] Camping, cooking, sleep and night visitors in play
-- [ ] Rifle, field glass, fishing in play
-- [ ] Map, journal, satchel, settings and save screens reviewed
-- [ ] Collapse and recovery
+- [x] Camping, cooking, sleep and night visitors in play
+- [x] Rifle, field glass, fishing in play
+- [x] Map, journal, satchel, settings and save screens reviewed
+- [x] Key rebinding and the three quality levels
+- [x] Collapse and recovery
 
 ### Story and regions
-- [x] Savanna: every beat completes in the automatic playthrough
-- [x] Finishing the last built region returns to the title instead of restarting it
-- [ ] Journey South (next; source passages read, nothing written)
-- [ ] Richtersveld
-- [ ] Lost Diamond Mine
-- [ ] Kalahari and Chimanimani
-- [ ] Epilogue and credits
+- [x] Savanna
+- [x] Journey South
+- [x] Richtersveld
+- [x] Lost Diamond Mine
+- [x] Kalahari and Chimanimani
+- [x] Salisbury, the voyage home and credits
+- [x] The whole game in one run, first beat to credits, with real key presses (2026-12-17: about 69 minutes, going straight to each goal with speech skipped)
+
+### Not yet done
+- [ ] Played from start to finish by a person, for pacing, difficulty and feel
+- [ ] Sound and music judged by ear
+- [ ] Frame rate on modest hardware, and in Safari and Firefox
+- [ ] Touch and gamepad controls (not planned)

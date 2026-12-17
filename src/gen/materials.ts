@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const shared = { time: { value: 0 }, wind: { value: 0.5 }, player: { value: new THREE.Vector3(0, -999, 0) } };
 
 /** The sky's colours, shared with the ground so that far land fades into the sky that is really behind it. The sky keeps these up to date. */
-export const air = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, gk: { value: 0 }, sunD: { value: new THREE.Vector3(0, 1, 0) }, dark: { value: 0 } };
+export const air = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, gk: { value: 0 }, sunD: { value: new THREE.Vector3(0, 1, 0) }, dark: { value: 0 }, thick: { value: 1 } };
 export const SKY_GLSL = `uniform vec3 zen,hor,sunD,glow; uniform float gk;
   vec3 skyAt(vec3 n){ float h = max(n.y,0.); vec3 c = mix(hor, zen, pow(smoothstep(0.,.75,h), .62)); float s = max(dot(n, normalize(sunD)),0.); return c + glow*(pow(s,5.)*.55*(1.-h) + pow(s,60.)*.5)*gk; }
 `;
@@ -25,6 +25,19 @@ function airy<T extends THREE.Material>(m: T, also?: T['onBeforeCompile']): T {
       #endif`);
   };
   return m;
+}
+
+/** For painted mountains beyond the map: their feet stand in haze at height `foot`, their heads rise out of it at `head`, and thick weather hides them. */
+export function distant(m: THREE.MeshBasicMaterial, foot: number, head: number) {
+  m.onBeforeCompile = (s) => {
+    for (const [k, v] of Object.entries(air)) s.uniforms[k] = v;
+    s.vertexShader = 'varying vec3 vFar;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vFar = (modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = `varying vec3 vFar; ${SKY_GLSL}uniform float dark,thick;\n` + s.fragmentShader.replace('#include <tonemapping_fragment>', `
+      float clearAir = smoothstep(${foot.toFixed(1)}, ${head.toFixed(1)}, vFar.y) * exp(-max(0., thick - 1.15) * .75);
+      gl_FragColor.rgb = mix(skyAt(normalize(vFar - cameraPosition)), gl_FragColor.rgb, clearAir);
+      #include <tonemapping_fragment>`);
+  };
+  m.customProgramCacheKey = () => `distant${foot.toFixed(1)},${head.toFixed(1)}`; return m;
 }
 
 const flat = { vertexColors: true, flatShading: true } as const;

@@ -41,6 +41,8 @@ export class Animal implements Mover {
   /** A scripted animal turns toward this point while standing. */
   face: [number, number] | null = null;
   onKilled: (() => void) | null = null;
+  /** Set once its meat has been taken. */
+  butchered = false;
   private clock = Math.random() * 6; private tx = 0; private tz = 0; private phase = Math.random() * 6; private voiceAt = 4 + Math.random() * 26; private cool = 0; private fear = 0; private side = Math.random() < 0.5 ? 1 : -1; private look = 0; private skip = 0;
   constructor(readonly kind: QuadKind, seed = 1) {
     this.sp = SPECIES[kind]; this.health = this.sp.health; this.rig = buildQuad(kind, seed); const q = QUADS[kind];

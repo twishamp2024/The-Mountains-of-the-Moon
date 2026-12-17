@@ -19,7 +19,8 @@ export class CameraRig {
   shake = 0;
   /** A fixed shot used by story moments: camera position and what it looks at. */
   shot: { from: THREE.Vector3; to: THREE.Vector3; ease: number } | null = null;
-  private room = 3.6; private t = 0;
+  /** Height of the floor the player stands on, so boards and platforms count as ground for the camera. */
+  private feet = 0; private room = 3.6; private t = 0;
   private eye = new THREE.Vector3(); private look = new THREE.Vector3(); private started = false;
   readonly hands = new THREE.Group();
   private gun: THREE.Group; private lamp: THREE.Group; private sway = { x: 0, y: 0 }; private recoil = 0;
@@ -37,7 +38,7 @@ export class CameraRig {
   snap() { this.started = false; this.blend = this.third ? 1 : 0; this.room = this.distance; }
 
   update(dt: number, p: Player, w: World, wheel: number) {
-    this.t += dt;
+    this.t += dt; this.feet = p.pos.y;
     if (this.third && wheel) this.distance = clamp(this.distance + wheel * 0.45, 1.8, 7.5);
     this.blend = this.started ? damp(this.blend, this.third ? 1 : 0, 8, dt) : this.third ? 1 : 0;
     if (Math.abs(this.blend - (this.third ? 1 : 0)) < 0.004) this.blend = this.third ? 1 : 0;
@@ -58,7 +59,7 @@ export class CameraRig {
       // Pull in at once when something is in the way, ease back out afterwards.
       this.room = free < this.room ? free : damp(this.room, free, 4, dt);
       pivot.addScaledVector(fwd, -this.room * this.blend);
-      const g = w.y(pivot.x, pivot.z) + 0.22; if (pivot.y < g) pivot.y = g;
+      const g = w.floor(pivot.x, pivot.z, this.feet) + 0.22; if (pivot.y < g) pivot.y = g;
       if (w.ceiling) pivot.y = Math.min(pivot.y, w.ceiling(pivot.x, pivot.z) - 0.18);
     } else this.room = Math.min(this.room, 1.2);
 
@@ -80,7 +81,7 @@ export class CameraRig {
     this.started = true;
   }
   wantZoom = 1;
-  private blocked(w: World, p: THREE.Vector3) { return p.y < w.y(p.x, p.z) + 0.15 || w.colliders.hits(p.x, p.y, p.z, 0.15) || (!!w.ceiling && p.y > w.ceiling(p.x, p.z) - 0.15); }
+  private blocked(w: World, p: THREE.Vector3) { return p.y < w.floor(p.x, p.z, this.feet) + 0.15 || w.colliders.hits(p.x, p.y, p.z, 0.15) || (!!w.ceiling && p.y > w.ceiling(p.x, p.z) - 0.15); }
   /** Free distance behind the pivot. */
   private clear(w: World, from: THREE.Vector3, fwd: THREE.Vector3, max: number) {
     for (let d = 0.2; d <= max; d += 0.14) { _q.copy(from).addScaledVector(fwd, -d); if (this.blocked(w, _q)) return Math.max(0.15, d - 0.25); }

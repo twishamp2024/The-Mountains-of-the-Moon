@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { dist2, lerp, smooth } from '../core/math';
 import { fbm, Rng } from '../core/rng';
 import { C, mix } from '../gen/MeshBuilder';
-import { glow, solid } from '../gen/materials';
+import { distant, glow, solid } from '../gen/materials';
 import * as props from '../gen/props';
 import type { ItemId } from '../systems/items';
 import type { Kit } from './types';
@@ -44,6 +44,6 @@ export function farRange(k: Kit, o: { z: number; x?: number; width: number; heig
     const shade = 0.84 + u.dot(sun) * 0.26, c = o.snow && top > o.height * 0.95 ? C(o.snow) : mix(C(o.low), C(o.high), j / rows); for (const q of p) { pos.push(...q); col.push(c[0] * shade, c[1] * shade, c[2] * shade); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, transparent: !!o.seen }), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; if (o.turn) mesh.rotation.y = o.turn; k.w.group.add(mesh);
+  const m = distant(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, transparent: !!o.seen }), base - 25, base + o.height * 0.75), mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; if (o.turn) mesh.rotation.y = o.turn; k.w.group.add(mesh);
   k.w.disposers.push(() => { g.dispose(); m.dispose(); }); k.w.updaters.push(() => { const d = k.g.clock.daylight, warm = smooth(0.42, 0.02, Math.abs(k.g.clock.sunHeight - 0.06)) * smooth(0.05, 0.5, d); m.color.setRGB(lerp(0.05, 1 + warm * 0.28, d), lerp(0.07, 1 - warm * 0.1, d), lerp(0.14, 1 - warm * 0.38, d)); if (o.seen) { m.opacity = o.seen(); mesh.visible = m.opacity > 0.01; } }); return mesh;
 }

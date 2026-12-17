@@ -42,6 +42,18 @@ No physics engine, UI framework, post-processing library or asset loader. Height
 
 **Story is a list of beats.** Each beat is an async function. Saves store the beat's name, and loading restarts that beat, so a save can never land mid-script.
 
+**Fog is the colour of the sky.** Three.js fog is one flat colour and is applied after tone mapping, so distant hills stood out as pale cut-outs. The sky's colours live in shared uniforms (`air` in `src/gen/materials.ts`), and `airy()` makes every material fade to the sky colour in its own direction. Mountains beyond the map use `distant()`, which puts their feet in haze and hides them in thick weather.
+
+**Places to stand.** `World.floor(x, z, y)` is the ground or any platform within a step of `y`. Player, people and camera all use it. `World.ceiling` and `addRoof` do the same for what is overhead.
+
+**Needs are kept fair in story skips.** `Story.timelapse` runs the real clock, so hunger and thirst run too. While Alvarez is in company they are not allowed to fall far, because the player cannot act.
+
+## Testing
+
+`npm test` covers the clock, survival, saves, movement and every region: the chain of regions reaches the end, beat names are unique, starting places are dry, and the ground is the same each time it is generated.
+
+Opening the game with `#test` adds tools to the page (`src/dev/debug.ts`). `__play('savanna')` starts a stand-in player (`src/dev/bot.ts`) who presses real keys, finds a way around walls and cliffs, and eats and drinks only from the satchel. It logs each beat, and reports where it got stuck or ran out. Run it after changing terrain, placement or a story script.
+
 ## Coordinates
 
 Metres. North is -Z, east is +X. A heading of 0 faces +Z, and direction = (sin h, 0, cos h).

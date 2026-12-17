@@ -11,7 +11,7 @@ What *Chander Pahar* establishes, and how the game adapts it.
 | **Canon** | Stated in the translation. Everything in sections 1–8 is canon unless marked otherwise. |
 | **Inference** | Our reading of the text, not stated outright. |
 | **Approved** | An adaptation the user has confirmed (section 11). These are binding, and take precedence over canon where the two differ. |
-| **Open** | A detail still to be settled (section 12). |
+| **Open** | A detail the book leaves open. Section 12 records how the game settles it. |
 
 Record new adaptations in section 11 only once the user approves them.
 
@@ -290,7 +290,7 @@ Names in quotation marks do not fit the region. See section 10 for why, and A2 f
 
 **Dates (inference).** The story opens in spring 1909, so Shankar's arrival at the end of March is 1910 at the earliest. The expedition then reaches another March (L822), which would be 1911. But Dr. Fitzgerald's letter, sent after Shankar is home, is dated January 1911. The "year and a half" (L1377) does not fit either.
 
-**In the game:** A7 settles the surname and A8 the dates. The other contradictions are not yet resolved (section 12).
+**In the game:** A7 settles the surname and A8 the dates. Section 12 settles the rest.
 
 **Translation gaps.** Some names are marked *(sic)*, and a sentence in Alvarez's story breaks off at L338. Check the Bengali original before quoting those passages in the game.
 
@@ -333,18 +333,33 @@ All approved by the user on 2026-12-16.
 
 ### Original additions
 
-None yet. Record any new character, place or event here so it is never mistaken for canon.
+None of these is in the book. They were made for the game and change no event in it.
+
+| Where | Addition |
+|---|---|
+| Savanna | Names for people the book leaves unnamed: Juma (labourer) and Lemayian (herder, whose homestead can be visited for local knowledge). The split baobab. |
+| Journey South | Baraka, who handles the boats at Mwanza. The abandoned village. The grave and marker of H. Voss, 1897. The hunter's note and five cartridges. The elder's dialogue. A choice of two parcels of supplies. |
+| Richtersveld | Alvarez's old camp with a tobacco tin from Oporto. The surveyor's cairn. Shankar covers the three-toed prints with leaves, and Alvarez turns out to have known. The player may carry the jackal pup out of the fire. A place to salute the volcano. |
+| Mine | The letters "A. G." scratched by a lantern. The white closet. The cave of bones. The python held still with the torch. |
+| Kalahari | The trekkers' wheel and tin. A second, unmarked well. The donkey's bones. Choosing to strain and boil bad water. Throwing burning sticks on the ledge. Themba, bearer to the survey party. |
+| Salisbury | The editor's shout for "Jenkins". Choosing what Shankar says about naming the mountain. The consul's, doctor's and shopkeeper's lines. The jeweller's visit as a scene. Gatti's lemon trees. The plaster foot in the museum. |
+| Throughout | Extra lines for Alvarez. Hunting antelope, zebra and buffalo for meat. |
 
 ---
 
-## 12. Open details
+## 12. Settled details
 
-The approved decisions leave these points to settle when the relevant system is designed.
+Points the approved decisions left open, and how the game settles them.
 
-| Topic | What is left to settle | Where |
-|---|---|---|
-| Wolves (A2) | Wild dogs or hyenas in the Chimanimani scene, which already has hyenas | Wildlife design |
-| Other misplaced animals | The "wolf" cub in the tent (L942–L944), and the "tiger" mentions (L722). A2 does not cover tigers. | Wildlife design |
-| Prologue (A10) | Playable sequence or opening narration | Opening design |
-| Alvarez's first expedition and age | Which of the book's conflicting dates to use | Dialogue writing |
-| Distance to Salisbury | Which of the book's two figures to use | World design |
+| Topic | Decision |
+|---|---|
+| Wolves (A2) | A wild dog in the Chimanimani scene, beside the hyenas and jackals |
+| The "wolf" cub (L942–L944) | A jackal pup |
+| "Tiger" mentions (L722) | No tiger appears. One survives as a figure of speech in Shankar's thoughts. |
+| Prologue (A10) | Narrated cards over the opening, not a playable sequence |
+| Alvarez's first expedition and age | Dialogue gives no year and no age |
+| Distance to Salisbury | Alvarez guesses "four hundred miles, perhaps five" at the fire. Shankar measures six hundred when he sets out alone. Both of the book's figures are kept, as an estimate and a measurement. |
+| The compass | Fails from the plateau onward and recovers in the Kalahari |
+| The lost hours in the mine | Cut to a card ("Two hours went by in this way") between two playable stretches |
+| The ledge | Only three rounds are left, so the rifle cannot solve the last nights |
+| Finding the saddle | Found by the player with the field glass |

@@ -36,9 +36,9 @@ export function openCamp(g: Game, fire: Fire | null) {
     ...raw.map((i) => ({ label: i === 'rawfish' ? 'Roast the fish' : 'Roast the meat', off: !lit, note: '', run: () => { const n = b.count(i); b.take(i, n); b.add(i === 'rawfish' ? 'fish' : 'meat', n); g.clock.advance(0.3); g.audio.play('eat'); again(); } })),
     ...(b.water > 0 && !b.clean ? [{ label: 'Boil the water', off: !lit, note: 'Makes it safe to drink', run: () => { b.clean = true; g.clock.advance(0.3); again(); } }] : []),
     ...(b.has('tea') ? [{ label: 'Make tea', off: !lit || b.water < 1, note: 'Uses one drink of water', run: () => { b.take('tea'); b.water--; b.clean = true; g.vitals.eat(0, 18, 8); g.audio.play('drink'); again(); } }] : []),
-    { label: 'Rest for an hour', off: false, note: '', run: () => { g.menus.close(); void g.sleep(1, fire, false); } },
-    { label: 'Sleep for four hours', off: g.vitals.rest > 92, note: g.vitals.rest > 92 ? 'I am not tired' : '', run: () => { g.menus.close(); void g.sleep(4, fire, true); } },
-    { label: 'Sleep until dawn', off: g.vitals.rest > 92 || dawn > 14, note: dawn > 14 ? 'It is too early in the day' : '', run: () => { g.menus.close(); void g.sleep(dawn, fire, true); } },
+    { label: 'Rest for an hour', off: false, note: '', run: () => { g.resume(); void g.sleep(1, fire, false); } },
+    { label: 'Sleep for four hours', off: g.vitals.rest > 92, note: g.vitals.rest > 92 ? 'I am not tired' : '', run: () => { g.resume(); void g.sleep(4, fire, true); } },
+    { label: 'Sleep until dawn', off: g.vitals.rest > 92 || dawn > 14, note: dawn > 14 ? 'It is too early in the day' : '', run: () => { g.resume(); void g.sleep(dawn, fire, true); } },
   ];
   g.openMenu(() => g.menus.camp(fire ? (lit ? 'By the fire' : 'Cold ashes') : 'Make a bed', why, acts, () => g.resume()));
 }

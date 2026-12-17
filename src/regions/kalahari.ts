@@ -54,6 +54,7 @@ export const kalahari: RegionDef = {
       h += smooth(26, 8, Math.hypot(x - CAVE[0] - 17, (z - CAVE[1]) * 0.8)) * 13 * (1 + fbm(x * 0.06, z * 0.06, 2, 8) * 0.5); // the kopje
       const up = clamp((x - 436) / 400), side = smooth(385, 250, Math.abs(z)); if (up) h += lerp(0.35, 1, side) * (168 * up ** 1.05 + Math.max(-0.35, fbm(x * 0.013, z * 0.013, 4, 31)) * 92 * smooth(0, 0.35, up) + smooth(0.62, 1, up) * 70 + Math.abs(fbm(x * 0.03, z * 0.03, 2, 12)) * 24 * up);
       h += smooth(-845, -880, x) * 22 + smooth(350, 390, Math.abs(z)) * lerp(20, 34, up);
+      h += smooth(27, 5, Math.hypot(x - 541, z + 28)) * 13 + smooth(13, 1, Math.hypot(x - 541, z + 29)) * 7; // a shoulder below the bench, where there was a funnel nobody could climb out of
       h = strip(h, x, z, TRAIL, TRAIL_Y, 2.8, 15); for (const [[a, b], r, e, y] of PADS) h = pad(h, x, z, a, b, r, e, y); for (const [[a, b], r, y] of HOLES) h = pad(h, x, z, a, b, r, 3.6, y); return h;
     },
     color(x, z, h, s) {

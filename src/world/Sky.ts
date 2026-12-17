@@ -121,13 +121,13 @@ export class Sky {
     this.zenith.copy(NIGHT_ZENITH).lerp(DUSK_ZENITH, dusk * 0.7).lerp(this.tint.zenith, day);
     this.horizon.copy(this.tint.night).lerp(this.tint.horizon, day).lerp(this.tint.dusk, dusk * 0.72 * (1 - cloud * 0.6));
     this.zenith.offsetHSL(0, 0, moonUp * (1 - day) * 0.035);
-    const grey = this.tmp.set('#8b949b').multiplyScalar(lerp(0.1, 0.95, day) * lerp(1, 0.55, w.gloom));
-    this.zenith.lerp(grey, cloud * 0.75); this.horizon.lerp(grey, cloud * 0.62);
+    const grey = this.tmp.set('#8b949b').multiplyScalar(lerp(0.1, 0.95, day) * lerp(1, 0.42, w.gloom));
+    this.zenith.lerp(grey, cloud * lerp(0.75, 0.97, w.gloom)); this.horizon.lerp(grey, cloud * lerp(0.62, 0.86, w.gloom));
     if (w.tintK > 0) { this.horizon.lerp(this.tmp.copy(w.tint).multiplyScalar(lerp(0.12, 1, day)), w.tintK); this.zenith.lerp(this.tmp, w.tintK * 0.8); }
     if (this.flash.k > 0) { this.horizon.lerp(this.tmp.copy(this.flash.color), clamp(this.flash.k * 0.55)); this.zenith.lerp(this.tmp, clamp(this.flash.k * 0.22)); }
     this.fog.color.copy(this.horizon).lerp(_black, this.dark); this.fog.density = lerp(this.fogBase * w.fog * lerp(1.15, 1, day), 0.03, this.dark);
 
-    air.zen.value.copy(this.zenith); air.hor.value.copy(this.horizon); air.sunD.value.copy(this.sunDir); air.dark.value = this.dark;
+    air.zen.value.copy(this.zenith); air.hor.value.copy(this.horizon); air.sunD.value.copy(this.sunDir); air.dark.value = this.dark; air.thick.value = w.fog;
     air.glow.value.copy(this.tint.dusk).lerp(this.tmp.set('#fff1c8'), smooth(0.1, 0.5, h)); air.gk.value = smooth(-0.2, 0.05, h) * (1 - cloud * 0.8);
     const night = (1 - smooth(-0.16, 0.02, h)) * (1 - clamp(cloud * 1.15)) * (1 - w.tintK);
     this.starMat.uniforms.a.value = night * (1 - moonUp * 0.35); this.starMat.uniforms.t.value = time; this.starMat.uniforms.px.value = pixel;
@@ -153,7 +153,7 @@ export class Sky {
       const k = s[3] * on * lerp(1, 1.5, cloud); sc.set(k * 1.2, k * lerp(0.7, 0.45, cloud), k); this.clouds.setMatrixAt(i, cc.compose(p, q, sc));
     });
     this.clouds.instanceMatrix.needsUpdate = true;
-    this.cloudMat.color.copy(this.horizon).lerp(this.tmp.set('#ffffff'), 0.45 * day * (1 - w.gloom * 0.8)); this.cloudMat.emissive.copy(this.horizon).multiplyScalar(0.3 + dusk * 0.25); this.cloudMat.opacity = lerp(0.42, 0.88, Math.max(day, dusk * 0.8));
+    this.cloudMat.color.copy(this.horizon).lerp(this.tmp.set('#ffffff'), 0.45 * day * (1 - w.gloom)).multiplyScalar(lerp(1, 0.5, w.gloom)); this.cloudMat.emissive.copy(this.horizon).multiplyScalar(0.3 + dusk * 0.25); this.cloudMat.opacity = lerp(0.42, 0.88, Math.max(day, dusk * 0.8));
 
     // One shadow-casting light serves as sun or moon, whichever is up.
     const moonTime = h < -0.06, dir = moonTime ? this.moonDir : this.sunDir, up = clamp(dir.y * 1.2 + 0.05);
@@ -165,7 +165,7 @@ export class Sky {
     this.sun.target.position.copy(t); this.sun.position.copy(t).addScaledVector(dir.y < 0.06 ? _p.set(dir.x, 0.06, dir.z).normalize() : dir, 160);
     this.hemi.color.copy(this.zenith).lerp(this.horizon, 0.45).lerp(_white, 0.22 * day); this.hemi.groundColor.copy(this.tint.ground).multiplyScalar(lerp(0.25, 0.8, day));
     this.hemi.color.lerp(_rock, this.dark); this.hemi.groundColor.lerp(_rock, this.dark);
-    this.hemi.intensity = lerp(lerp(1.75 + moonUp * 1.2, 1.9, day) * lerp(1, 0.85, w.gloom) * lerp(1, 0.62, w.canopy * day) + this.flash.k * 0.9, 2.1, this.dark);
+    this.hemi.intensity = lerp(lerp(1.75 + moonUp * 1.2, 1.9, day) * lerp(1, 0.62, w.gloom) * lerp(1, 0.62, w.canopy * day) + this.flash.k * 0.9, 2.1, this.dark);
     if (this.flash.k > 0.01) this.hemi.color.lerp(this.flash.color, clamp(this.flash.k * 0.6));
   }
   /** The view matrix must be supplied before `update` so the moon's phase faces the right way. */

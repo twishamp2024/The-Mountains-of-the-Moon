@@ -1,9 +1,12 @@
 import type { Game } from '../Game';
+import type { QuadKind } from '../gen/animals';
 import type { Fire } from '../world/Fire';
 import { dist2 } from '../core/math';
 import { keyLabel } from '../core/settings';
 import { openCamp } from './Camp';
 
+/** Portions of meat he can carry away from an animal he has shot. */
+const MEAT: Partial<Record<QuadKind, number>> = { antelope: 3, zebra: 4, buffalo: 4 };
 interface Choice { label: string; hold: number; act: () => void | Promise<void>; id: string }
 /** Finds what the player is looking at and runs it when the key is pressed or held. */
 export class Interact {
@@ -17,6 +20,7 @@ export class Interact {
       const s = d - dot * 1.5; if (s < bs) { bs = s; best = { label: i.label, hold: i.hold ?? 0, act: i.act, id: i.id }; }
     }
     if (best) return best;
+    for (const a of g.wild!.animals) if (a.state === 'dead' && !a.butchered && MEAT[a.kind] && dist2(p.x, p.z, a.x, a.z) < 2.6) return { label: 'Cut some meat', hold: 1.6, id: 'meat', act: () => { a.butchered = true; g.bag.add('rawmeat', MEAT[a.kind]!); g.audio.play('pick'); g.think(g.flags.hunted ? 'Enough for today. The rest belongs to the jackals.' : 'I am sorry. Thank you. I must cook it before it turns.'); g.flags.hunted = true; } };
     let fire: Fire | null = null; for (const k of w.fires) if (!k.endless && dist2(p.x, p.z, k.x, k.z) < 2.4) fire = k;
     if (fire && fire.lit && fire.fuel < 2 && g.bag.has('wood')) { const k = fire; return { label: 'Add wood to the fire', hold: 0.3, id: 'feed', act: () => { g.bag.take('wood'); k.add(2); g.audio.play('crack'); } }; }
     if (fire) { const k = fire; return { label: k.lit ? 'Sit by the fire' : 'Ashes', hold: 0, id: 'fire', act: () => openCamp(g, k) }; }

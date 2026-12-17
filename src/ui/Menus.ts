@@ -21,7 +21,7 @@ export class Menus {
 
   title() {
     const last = this.g.saves.latest(), any = !!last;
-    this.show('title', el('div.screen.title', {}, el('div', {}, el('h1', {}, 'The Mountains of the Moon'), el('p', {}, 'A journey through Africa in 1909 and 1910, after the novel Chander Pahar by Bibhutibhushan Bandyopadhyay.'),
+    this.show('title', el('div.screen.title', {}, el('div', {}, el('h1', {}, 'The Mountains of the Moon'), el('p', {}, 'A journey through Africa, beginning in 1910, after the novel Chander Pahar by Bibhutibhushan Bandyopadhyay.'),
       el('div.menu', {}, any && el('button', { onclick: () => this.g.loadSlot(last!.slot) }, 'Continue'), el('button', { onclick: () => (any ? this.confirm('Begin again?', 'A new journey replaces the automatic save. Your three numbered saves are kept.', 'Begin', () => this.g.newGame(), () => this.title()) : this.g.newGame()) }, 'New journey'), el('button', { onclick: () => this.saves(false, () => this.title()), disabled: !any }, 'Load'), el('button', { onclick: () => this.settings(() => this.title()) }, 'Settings'), el('button', { onclick: () => this.help(() => this.title()) }, 'Controls'), el('button', { onclick: () => this.credits(() => this.title()) }, 'Credits')))));
   }
   pause() {
@@ -62,7 +62,7 @@ export class Menus {
   }
   paper(id: PaperId, back: () => void) { const t = this.g.papers[id]; this.panel('paper', t.title, t.body.map((p) => el('p', {}, p)), back, true); }
   journal(back: () => void) {
-    const { journal, notes } = this.g, cur = this.g.region?.def.id, list = journal.slice().reverse(), life = notes();
+    const { journal } = this.g, cur = this.g.region?.def.id, list = journal.slice().reverse(), life = this.g.notes();
     this.panel('journal', 'Notebook', [el('div.cols', {}, el('div', {}, el('h3', {}, 'Now'), el('p', {}, this.g.objectiveText || 'Nothing pressing.'), this.g.objectiveHint && el('p.dim', {}, el('em', {}, this.g.objectiveHint)), el('h3', {}, 'What I have written'), ...(list.length ? list.slice(0, 60).map((e) => el('div.entry', {}, el('small', {}, `${e.region}, day ${e.day + 1}, ${Math.floor(e.hour)}:${String(Math.floor((e.hour % 1) * 60)).padStart(2, '0')}`), e.text)) : [el('p.dim', {}, 'The first page is still empty.')])), el('div', {}, ...life.flatMap(([t, items]) => [el('h3', {}, t), ...items.map((i) => el('p', {}, i))]), life.length ? '' : el('p.dim', {}, cur ? 'Places, animals and stars I come to know will be noted here.' : '')))].filter(Boolean) as HTMLElement[], back, false, 'Close');
   }
   map(back: () => void) {
