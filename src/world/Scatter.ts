@@ -99,6 +99,8 @@ export interface GrassRule { density: number; height: number; color: RGB }
 /** A patch of grass that follows the player. Each tuft's place is fixed, so grass never appears to slide. */
 export class Grass {
   readonly mesh: THREE.InstancedMesh;
+  /** Floors and tents: places where nothing grows. */
+  avoid: readonly [number, number, number][] = [];
   private lx = 1e9; private lz = 1e9; private ld = 0;
   constructor(private terrain: Terrain, private rule: (x: number, z: number, h: number, slope: number) => GrassRule | null, private radius = 46, private gap = 0.6, tall = true) {
     this.mesh = new THREE.InstancedMesh(grassTuft(tall), grassMat, Math.ceil((Math.PI * radius * radius) / (gap * gap)));
@@ -115,6 +117,7 @@ export class Grass {
       if (d > r || n >= max) continue;
       const h = this.terrain.height(x, z), rule = this.rule(x, z, h, this.terrain.slope(x, z));
       const c = hash(i, j, 5);
+      if (this.avoid.some(([ax, az, ar]) => Math.abs(ax - x) < ar && Math.abs(az - z) < ar)) continue;
       if (!rule || c > rule.density * (0.55 + noise2(x * 0.06, z * 0.06, 9) * 0.6 + 0.25)) continue;
       const s = rule.height * (0.7 + a * 0.6) * clamp((r - d) / 9, 0.05, 1);
       _m.compose(_p.set(x, h - 0.04, z), _q.setFromEuler(_e.set(0, b * 6.283, 0)), _s.set(0.75 + rule.height * 0.45, s, 0.75 + rule.height * 0.45));

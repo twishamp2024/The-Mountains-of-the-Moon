@@ -92,10 +92,10 @@ export class Game {
     this.world = w; this.wild = new Wild(w); this.region = { def, seen: new Explored(def.land.size[0], def.land.size[1], this.explored[id]) }; this.story = new Story(this);
     bar(0.85); await frame(); def.build({ w, wild: this.wild, g: this }); bar(0.95); await frame();
     this.scene.add(w.group); w.group.add(this.player.rig.group);
-    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = !!def.dark; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = false; this.camera.shot = null; this.weapon.targets = [];
+    this.sky.setTint(def.climate.sky); this.sky.latitude = def.climate.latitude; this.sky.fogBase = def.climate.fog; this.sky.dark = !!def.dark; this.sky.flash.k = 0; this.weather.table = def.climate.weather; this.weather.forced = null; this.mood = null; this.torch = this.glass = false; this.asleep = false; this.player.hold = 'none'; this.player.pose = null; this.player.locked = this.player.carried = false; this.camera.shot = null; this.weapon.targets = [];
     if (from) { this.clock.t = from.clock.t; this.clock.moonAge = from.clock.moonAge; this.player.teleport(from.player.x, from.player.z, from.player.yaw + Math.PI, w, from.player.y + 0.2); this.camera.third = from.player.third; from.fires?.forEach(([x, z, f]) => w.addFire(x, z, f)); }
     else { const s = def.start; if (Math.abs(this.clock.hour - s.hour) > 0.1) this.clock.skipTo(s.hour); if (s.moonAge !== undefined) this.clock.moonAge = s.moonAge; this.player.teleport(s.x, s.z, s.heading, w); }
-    this.weather.snap(this.clock); this.camera.snap(); w.scatter.force(); this.clock.rate = 1; this.clock.paused = false;
+    this.weather.snap(this.clock); this.camera.snap(); if (w.scatter.grass) w.scatter.grass.avoid = w.shelters; w.scatter.force(); this.clock.rate = 1; this.clock.paused = false;
     this.tick(0.016, false); this.renderer.compile(this.scene, this.camera.cam); bar(1); await frame(); if (gen !== this.gen) return;
     this.menus.close(); this.state = 'play'; this.hud.show(true); this.input.clear(); this.input.enabled = true; if (!this.story.auto) this.input.lock(); this.audio.suspend(false);
     void this.tell(def, Math.max(0, from ? def.beats.findIndex((b) => b.id === from.beat) : 0));

@@ -1,6 +1,7 @@
 /** Development-only console helpers: window.__game, __run and __auto. Left out of the production build. */
 import type { Game } from '../Game';
 import { regionById } from '../regions';
+import { play } from './bot';
 const breathe = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 export function install(g: Game) {
   const W = window as any; W.__game = g; if (location.hash === '#test') { g.quiet = true; g.input.grab = false; }
@@ -14,6 +15,14 @@ export function install(g: Game) {
   /** Moves the player to a spot for a look: x, z, heading in degrees, hour. */
   W.__at = async (x: number, z: number, deg: number, hour?: number, third = true, weather?: any) => { g.story.auto = false; if (hour !== undefined) { g.clock.skipTo(hour); } g.weather.forced = weather ?? 'clear'; g.weather.snap(g.clock); g.camera.shot = null; g.player.pose = null; g.camera.third = third; g.player.locked = false; g.player.teleport(x, z, (deg * Math.PI) / 180, g.world!); g.camera.snap(); g.hud.clear(); g.hud.fade(0, 0); g.world!.scatter.force(); await W.__run(0.5); return [g.player.pos.y.toFixed(1), g.clock.label()]; };
   const fake = (x: Game) => { const s = x.snapshot(); return s; };
+  /** Holds keys down while the game runs. */
+  W.__key = async (codes: string | string[], sec: number) => { const l = [codes].flat(); l.forEach((code) => dispatchEvent(new KeyboardEvent('keydown', { code }))); await W.__run(sec); l.forEach((code) => dispatchEvent(new KeyboardEvent('keyup', { code }))); await W.__run(0.05); const p = g.player; return { at: [p.pos.x, p.pos.y, p.pos.z].map((v) => +v.toFixed(1)), mode: p.mode, beat: g.beat, goal: g.story?.goal }; };
+  /** Walks to a place with real key presses, then reports where it got to. */
+  W.__goto = async (x: number, z: number, near = 2, sec = 90) => { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); const p = g.player, ok = await W.__run(sec, () => { p.yaw = Math.atan2(x - p.pos.x, z - p.pos.z) + Math.PI; return Math.hypot(x - p.pos.x, z - p.pos.z) < near; }); dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); return [ok, +p.pos.x.toFixed(1), +p.pos.y.toFixed(1), +p.pos.z.toFixed(1), p.mode]; };
+  /** Presses Enter through dialogue until a condition holds. */
+  W.__talk = async (until: () => boolean, sec = 60) => { for (let t = 0; t < sec && !until(); t += 0.6) { if (g.hud.choosing) g.hud.key('Digit1'); dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter' })); await W.__run(0.1); dispatchEvent(new KeyboardEvent('keyup', { code: 'Enter' })); await W.__run(0.5); } return [until(), g.beat, g.clock.label()]; };
+  /** Plays with key presses from a beat onward. Result lands in window.__log. */
+  W.__play = async (region: string, beat?: string, o = {}) => { W.__log = null; await W.__go(region, beat); g.story.auto = false; g.flags.mercy = false; return (W.__log = await play(g, (s) => W.__run(s * 0.99), o)); };
   /** Plays the whole story automatically and reports every beat. */
   W.__auto = async (region: string, beat?: string, limit = 400) => {
     const log: string[] = []; const err = (e: ErrorEvent | PromiseRejectionEvent) => log.push('ERROR ' + ((e as any).reason?.stack ?? (e as any).message)); addEventListener('unhandledrejection', err);

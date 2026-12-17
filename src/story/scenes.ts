@@ -1,4 +1,7 @@
 import { Vector3 } from 'three';
+import { tent } from '../gen/props';
+import type { Placed, World } from '../world/World';
+import type { ItemId } from '../systems/items';
 import { clamp, dist2, headingTo, wrapAngle } from '../core/math';
 import { keyLabel } from '../core/settings';
 import type { Person } from '../entities/Person';
@@ -64,3 +67,11 @@ export function storyFire(s: Story, x: number, z: number, fuel = 3): Fire { let 
 export async function collect(s: Story, item: Parameters<Story['give']>[0], n: number, text: string, hint: string) { if (s.auto && !s.bag.has(item, n)) s.give(item, n - s.bag.count(item)); let last = -1; await s.until(() => { const c = Math.min(n, s.bag.count(item)); if (c !== last) { last = c; s.objective(`${text} (${c} of ${n})`, hint); } return c >= n; }); }
 /** Moves everyone asleep or awake, on black, to another hour. */
 export async function nightPasses(s: Story, title: string, lines: string[], hour: number) { await s.fade(1, 0.8); s.jump(hour); s.v.rest = Math.max(s.v.rest, 82); s.v.health = Math.min(100, s.v.health + 25); s.v.food = Math.max(s.v.food, 55); s.v.water = Math.max(s.v.water, 65); await s.card(title, lines); await s.fade(0, 1.2); }
+
+const camps = new WeakMap<World, Map<string, { tent: Placed; shelter: [number, number, number] }>>();
+/** Puts up the expedition's tent. Safe to call again when a beat is loaded from a save. */
+export function pitch(s: Story, id: string, x: number, z: number, rot: number) { const m = camps.get(s.w) ?? new Map(); camps.set(s.w, m); if (m.has(id)) return; const shelter: [number, number, number] = [x, z, 1.6]; m.set(id, { tent: s.w.place(tent(3, 3.2, 3.6, 2.2, '#b7a678'), x, z, rot), shelter }); s.w.shelters.push(shelter); s.w.scatter.grass?.force(); }
+export function strike(s: Story, id: string) { const c = camps.get(s.w)?.get(id); if (!c) return; c.tent.remove(); s.w.shelters.splice(s.w.shelters.indexOf(c.shelter), 1); camps.get(s.w)!.delete(id); }
+/** Things left behind at camp for a while. Kept in the flags so a save made meanwhile does not lose them. */
+export function leaveBehind(s: Story, ids: ItemId[]) { const o: Record<string, number> = JSON.parse((s.flags.stash as string) || '{}'); for (const i of ids) { const n = s.bag.count(i); if (n) { o[i] = (o[i] ?? 0) + n; s.bag.take(i, n); } } s.flag('stash', JSON.stringify(o)); }
+export function takeBack(s: Story) { const o: Record<string, number> = JSON.parse((s.flags.stash as string) || '{}'); for (const i in o) s.bag.add(i as ItemId, o[i]); s.flag('stash', ''); }

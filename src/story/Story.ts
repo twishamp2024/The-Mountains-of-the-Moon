@@ -69,7 +69,7 @@ export class Story {
     try { await this.until(() => done); } finally { this.goal = null; if (o.keep) this.w.items.delete(i.id); else this.w.removeItem(i.id); }
   }
   spot(o: { id: string; x: number; z: number; y?: number; label: string; hold?: number; radius?: number; object?: THREE.Object3D; enabled?: () => boolean }, act: () => void): Interactable {
-    const y = o.y ?? this.w.y(o.x, o.z) + 0.6; if (o.object && !o.object.parent) { o.object.position.set(o.x, o.object.position.y || (o.y ?? this.w.y(o.x, o.z)), o.z); }
+    const wet = this.w.water(o.x, o.z), y = o.y ?? (wet ? this.w.floor(o.x, o.z, wet.body.level + 1.2) : this.w.y(o.x, o.z)) + 0.6; // over water, people stand on the jetty if (o.object && !o.object.parent) { o.object.position.set(o.x, o.object.position.y || (o.y ?? this.w.y(o.x, o.z)), o.z); }
     return this.w.addItem({ id: o.id, pos: new THREE.Vector3(o.x, y, o.z), radius: o.radius ?? 2.3, label: o.label, hold: o.hold, act, enabled: o.enabled, object: o.object });
   }
   /** Talk to someone by walking up and pressing the interact key. */
@@ -80,10 +80,12 @@ export class Story {
   jump(hour: number) { if (Math.abs(((hour - this.clock.hour + 36) % 24) - 12) > 0.05) this.clock.skipTo(hour); this.g.weather.snap(this.clock); }
   /** True between two hours, across midnight if needed. */
   between(a: number, b: number) { const h = this.clock.hour; return a < b ? h >= a && h < b : h >= a || h < b; }
+  /** Puts the player near a place if they are nowhere close, as when a chapter is started in the middle. */
+  ensure(x: number, z: number, r: number, lookX = x, lookZ = z + 10) { if (!this.near(x, z, r)) this.place(x, z, lookX, lookZ); }
   place(x: number, z: number, lookX?: number, lookZ?: number, y?: number) { this.p.teleport(x, z, lookX === undefined ? this.p.facing : headingTo(x, z, lookX, lookZ!), this.w, y); this.g.camera.snap(); }
   /** Holds the player still for a scene, with an optional fixed camera. */
   stage(from?: [number, number, number], to?: [number, number, number], ease = 2) { this.scene = true; this.p.locked = true; this.g.hud.bars(true); this.g.camera.shot = from && to ? { from: new THREE.Vector3(...from), to: new THREE.Vector3(...to), ease } : null; }
-  unstage() { this.scene = false; this.p.locked = false; this.p.pose = null; this.g.camera.shot = null; this.g.hud.bars(false); }
+  unstage() { this.scene = false; this.p.locked = this.p.carried = false; this.p.pose = null; this.g.camera.shot = null; this.g.hud.bars(false); }
   shake(k: number) { this.g.camera.shake = Math.max(this.g.camera.shake, k); }
 
   // ---- characters and animals

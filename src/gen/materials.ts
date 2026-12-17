@@ -24,7 +24,8 @@ function swaying(amount: number, bend: boolean) {
       float a = h*h*${amount.toFixed(4)}*(.35+uWind);
       transformed.x += g*a; transformed.z += cos(uTime*1.1 + wp.z*.13)*a*.6;
       ${bend ? `vec2 d = wp.xz - uPlayer.xz; float q = smoothstep(1.3,.2,length(d))*step(abs(wp.y-uPlayer.y),1.6);
-      transformed.y *= 1. - .62*q;` : ''}`);
+      transformed.y *= 1. - .62*q;` : ''}
+      transformed.y *= smoothstep(.45, ${bend ? '2.1' : '1.2'}, distance(wp.xz, cameraPosition.xz)); // nothing grows into the lens`);
   };
   m.customProgramCacheKey = () => `sway${amount}${bend}`;
   return m;

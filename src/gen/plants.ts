@@ -139,10 +139,12 @@ export const fern = (seed: number, col = '#4f8a3a') => species(seed, 0, 1, 'bush
 });
 /** Dense clump of razor grass, taller than a man. */
 export const elephantGrass = (seed: number, a = '#8c8a44', z = '#cdbb72') => species(seed, 0, 2.6, 'bush', (b, low) => {
-  const n = low ? 9 : 22;
+  const n = low ? 13 : 30;
   for (let i = 0; i < n; i++) {
-    const an = b.rng.next() * TAU, r = b.rng.next() * 0.55, h = b.rng.range(1.5, 2.7), l = b.rng.range(0.15, 0.7), w = low ? 0.09 : 0.05, x = Math.cos(an) * r, y = Math.sin(an) * r;
-    b.leaf([x - w, -0.1, y], [x + w, -0.1, y + w], [x + Math.cos(an) * l, h, y + Math.sin(an) * l], mix(C(a), C(z), b.rng.next()));
+    const an = b.rng.next() * TAU, r = b.rng.next() * 0.55, h = b.rng.range(1.9, 3.3), l = b.rng.range(0.2, 0.9), w = low ? 0.13 : 0.07, x = Math.cos(an) * r, y = Math.sin(an) * r;
+    const k = mix(C(a), C(z), b.rng.next()), mx = x + Math.cos(an) * l * 0.3, my = y + Math.sin(an) * l * 0.3;
+    if (!low) { b.leaf([x - w, -0.1, y], [x + w, -0.1, y + w], [mx + w * 0.7, h * 0.6, my], shade(k, 0.72)); b.leaf([x - w, -0.1, y], [mx + w * 0.7, h * 0.6, my], [mx - w * 0.7, h * 0.6, my], shade(k, 0.72)); b.leaf([mx - w * 0.7, h * 0.6, my], [mx + w * 0.7, h * 0.6, my], [x + Math.cos(an) * l, h, y + Math.sin(an) * l], k); }
+    else b.leaf([x - w, -0.1, y], [x + w, -0.1, y + w], [x + Math.cos(an) * l, h, y + Math.sin(an) * l], k);
   }
 });
 export const dead = (seed: number) => species(seed, 0.25, 5, 'none', (b, low) => {

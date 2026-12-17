@@ -24,6 +24,8 @@ export class Player {
   mode: Mode = 'walk';
   crouching = false; sprinting = false;
   locked = false;
+  /** Standing on something that moves, which sets the position itself. */
+  carried = false;
   /** Overrides the animation during story moments. */
   pose: Motion['mode'] | null = null;
   hold: Hold = 'none';
@@ -49,6 +51,7 @@ export class Player {
   get forward() { return new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch)); }
 
   update(dt: number, wish: Wish, w: World, can: Ability) {
+    if (this.carried) { this.vel.set(0, 0, 0); this.speed = this.depth = this.slope = 0; this.mode = 'walk'; this.sprinting = this.crouching = false; this.fallFrom = this.pos.y; this.eye = damp(this.eye, this.pose === 'sit' ? 0.85 : MOVE.eye, 9, dt); return; }
     if (this.locked) wish = { x: 0, z: 0, sprint: false, walk: false, crouch: this.crouching, jump: false, jumpHeld: false };
     const p = this.pos, len = Math.hypot(wish.x, wish.z), want = len > 0.01;
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), dx = want ? (wish.x * c + wish.z * s) / Math.max(1, len) : 0, dz = want ? (-wish.x * s + wish.z * c) / Math.max(1, len) : 0;
