@@ -4,6 +4,8 @@
 
 A low-poly adventure for the browser, adapted from *Chander Pahar* by Bibhutibhushan Bandyopadhyay.
 
+**[▶ Play it in your browser](https://twishamp2024.github.io/The-Mountains-of-the-Moon/)**: free, with nothing to install.
+
 It is 1910. Shankar, a young man from Bengal, leaves a clerk's stool at a jute mill for a post on the Uganda Railway, in open lion country. Then he meets Diego Alvarez, an old prospector with a map, and walks south to look for a mountain that nobody has properly charted.
 
 Explore on foot, read the land, make camp before dark, and keep enough water in the bottle. Most animals only want to be left alone.
@@ -15,24 +17,24 @@ Explore on foot, read the land, make camp before dark, and keep enough water in 
 
 Every landscape, animal, person, sound and note of music is made by code. There are no imported models, pictures or recordings.
 
-**Jump to:** [For players](#for-players) · [For developers](#for-developers)
+**Jump to:** [Play in your browser](#play-in-your-browser) · [For players](#for-players) · [For developers](#for-developers)
+
+---
+
+## Play in your browser
+
+1. On a computer with a keyboard and mouse, open **<https://twishamp2024.github.io/The-Mountains-of-the-Moon/>**. Google Chrome is the safest choice.
+2. Choose **New journey**.
+3. Click the game once, so the mouse turns the view. Press **Esc** to pause and get the mouse back.
+4. Follow the note in the top left corner. **W A S D** to walk, **E** to talk or pick things up.
+
+There is no account, payment or download. Next time, open the same address in the same browser and choose **Continue**.
+
+It does not work on phones or tablets, because there are no touch controls. If it runs slowly, choose **Settings** and set **Quality** to Low.
 
 ---
 
 ## For players
-
-### Start the game
-
-There is no download or hosted version yet, so you run it from this folder. You need [Node.js](https://nodejs.org) 22 (22.12 or later) or 24, a keyboard and a mouse.
-
-```bash
-git clone https://github.com/twishamp2024/The-Mountains-of-the-Moon.git
-cd The-Mountains-of-the-Moon
-npm install
-npm run dev
-```
-
-Open <http://localhost:5178> and choose **New journey**. Click the game once if the mouse does not turn the view.
 
 ### Controls
 
@@ -68,14 +70,14 @@ One hour in the game lasts one real minute.
 
 The game saves by itself about once a minute, and there are three slots of your own under **Save** in the pause menu. Loading returns you to the start of the current story scene.
 
-Saves are kept in your browser. Clearing the browser's site data deletes them, and they do not carry over to another browser or computer.
+Saves are kept in your browser. Clearing the browser's site data deletes them, and they do not carry over to another browser or computer. A private window forgets them when it closes.
 
 ### If something goes wrong
 
 | Problem | Try |
 |---|---|
 | It runs slowly | Set **Quality** to Low in Settings |
-| `npm run dev` says port 5178 is in use | The game is probably already running. Open the address above, or stop the other copy. |
+| The page stays blank | Update the browser, or try Chrome. The game needs WebGL 2, which some older computers lack. |
 | The mouse does not turn the view | Click the game, or hold the left button and drag |
 
 ### What to expect
@@ -90,6 +92,19 @@ The story follows the novel, including its imaginary geography: do not use this 
 
 The game is written in strict TypeScript. [Three.js](https://threejs.org) is the only runtime dependency, with Vite for building and Vitest for tests. There is no physics engine, UI framework or asset loader.
 
+### Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22 (22.12 or later) or 24.
+
+```bash
+git clone https://github.com/twishamp2024/The-Mountains-of-the-Moon.git
+cd The-Mountains-of-the-Moon
+npm install
+npm run dev
+```
+
+Then open <http://localhost:5178>. If the port is in use, the game is probably already running there.
+
 ### Commands
 
 | Command | What it does |
@@ -101,6 +116,10 @@ The game is written in strict TypeScript. [Three.js](https://threejs.org) is the
 | `npm run preview` | Serve the production build |
 
 `dist/` is a static site with relative paths, so any static host can serve it, even from a subfolder.
+
+### Publishing
+
+Every push to `main` is tested, built and published to [GitHub Pages](https://twishamp2024.github.io/The-Mountains-of-the-Moon/) by [pages.yml](.github/workflows/pages.yml). If a test or the build fails, the live game stays as it was. Anything pushed to `main` reaches players within a minute or two, so check it first.
 
 ### Where things are
 
